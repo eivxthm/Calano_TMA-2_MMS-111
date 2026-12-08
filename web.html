@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Behind the Prompt: Gender, AI, and the Technological Gaze</title>
+
+  <!-- Typography: Newsreader (Literary Editorial Serif), Plus Jakarta Sans, IBM Plex Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Museum-Grade Critical Design Monograph Palette & Font Configuration -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F5F3EE',
+            stoneWarm: '#EAE5DA',
+            specimen: '#FFFFFF',
+            inkCharcoal: '#161513',
+            slateInk: '#524F4A',
+            hairline: '#D5CFC2',
+            vermilion: {
+              DEFAULT: '#C83E2B',
+              soft: '#F9ECE9',
+              dark: '#9E2F20'
+            },
+            forestInk: {
+              DEFAULT: '#1E4638',
+              soft: '#EBF2EF',
+              dark: '#143026'
+            },
+            editorialBlue: {
+              DEFAULT: '#234470',
+              soft: '#ECF1F7'
+            }
+          },
+          fontFamily: {
+            serif: ['"Newsreader"', 'Georgia', 'Cambria', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          },
+          boxShadow: {
+            plate: '0 2px 12px rgba(22, 21, 19, 0.04)',
+            folio: '0 14px 36px -14px rgba(22, 21, 19, 0.09)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Archival cotton paper surface with subtle grain & halftone texture */
+    body {
+      background-color: #F5F3EE;
+      color: #161513;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-image:
+        radial-gradient(rgba(22, 21, 19, 0.032) 1px, transparent 0),
+        radial-gradient(rgba(200, 62, 43, 0.018) 1px, transparent 0);
+      background-size: 26px 26px, 41px 41px;
+      background-position: 0 0, 13px 18px;
+    }
+
+    /* Hairline editorial rules */
+    .rule-b { border-bottom: 1px solid #D5CFC2; }
+    .rule-t { border-top: 1px solid #D5CFC2; }
+    .rule-l { border-left: 1px solid #D5CFC2; }
+    .rule-r { border-right: 1px solid #D5CFC2; }
+    .rule-box { border: 1px solid #D5CFC2; }
+
+    /* Unhurried specimen reveal */
+    @keyframes folioFade {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .folio-enter {
+      animation: folioFade 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Tactile range slider for peeling back the interface & filter sliders */
+    .excavation-range {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: ew-resize;
+    }
+    .excavation-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: #161513;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 3px 10px rgba(22, 21, 19, 0.22);
+      cursor: ew-resize;
+    }
+    .excavation-range::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: #161513;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 3px 10px rgba(22, 21, 19, 0.22);
+      cursor: ew-resize;
+    }
+
+    /* Print / Dossier formatting */
+    @media print {
+      header,
+      #mode-bar,
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #161513 !important;
+        background-image: none !important;
+        font-size: 10.5pt !important;
+      }
+      .shadow-plate,
+      .shadow-folio {
+        box-shadow: none !important;
+      }
+      #exhibition-view {
+        display: none !important;
+      }
+      #dossier-view {
+        display: block !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+      }
+      #dossier-view textarea,
+      #dossier-view input {
+        border: 1px solid #D5CFC2 !important;
+        background: #FFFFFF !important;
+        resize: none !important;
+      }
+    }
+
+    /* Crisp keyboard focus rings across interactive controls */
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid #C83E2B;
+      outline-offset: 2px;
+    }
+
+    ::selection {
+      background-color: #161513;
+      color: #FFFFFF;
+    }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-inkCharcoal selection:text-specimen">
+
+  <!-- TOP EXHIBITION RUNNING HEADER & VIEW SWITCHER -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm rule-b">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 min-h-14 py-2 flex flex-wrap items-center justify-between gap-3">
+      <a href="#top" id="brand-home-link" class="flex items-center gap-3 group">
+        <span class="font-mono text-[11px] uppercase tracking-[0.16em] px-2 py-0.5 border border-inkCharcoal text-inkCharcoal group-hover:bg-inkCharcoal group-hover:text-specimen transition-colors">
+          MONOGRAPH // NO. 04
+        </span>
+        <span class="font-serif italic text-base sm:text-lg text-inkCharcoal hidden md:inline">
+          Behind the Prompt
+        </span>
+      </a>
+
+      <!-- Primary Mode Switcher: Exhibition Prototype vs. Design Rationale & Dossier -->
+      <div id="mode-bar" class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em]">
+        <button
+          id="tab-exhibition"
+          type="button"
+          aria-pressed="true"
+          class="px-3.5 py-2 bg-inkCharcoal text-specimen cursor-pointer transition-colors"
+        >
+          Exhibition Prototype
+        </button>
+        <button
+          id="tab-dossier"
+          type="button"
+          aria-pressed="false"
+          class="px-3.5 py-2 bg-specimen rule-box text-inkCharcoal hover:border-inkCharcoal cursor-pointer transition-colors"
+        >
+          Design Rationale &amp; Dossier
+        </button>
+      </div>
+
+      <!-- Exhibition Section Anchors -->
+      <nav id="exhibition-nav" aria-label="Exhibition Sections" class="hidden xl:flex items-center gap-5 font-mono text-[11px] uppercase tracking-[0.14em] text-slateInk">
+        <a href="#simulator-section" class="hover:text-inkCharcoal py-1 transition-colors">Prompt Lab</a>
+        <a href="#beauty-filter-section" class="hover:text-inkCharcoal py-1 transition-colors">Filter Audit</a>
+        <a href="#interface-section" class="hover:text-inkCharcoal py-1 transition-colors">Hidden Labor</a>
+        <a href="#reading-guide-section" class="hover:text-inkCharcoal py-1 transition-colors">Stuart Hall</a>
+        <a href="#rationale-preview-section" class="hover:text-inkCharcoal py-1 transition-colors">Theory Map</a>
+        <a href="#references-section" class="hover:text-inkCharcoal py-1 transition-colors">References</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW A: FULL CRITICAL DESIGN EXHIBITION PROTOTYPE                     -->
+  <!-- ===================================================================== -->
+  <main id="exhibition-view">
+
+    <!-- 1. MASTHEAD & THESIS -->
+    <section id="top" class="rule-b">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 pt-12 pb-16 lg:pt-20 lg:pb-24">
+
+        <!-- Archival Folio Metadata Line -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-10 rule-b font-mono text-[11px] uppercase tracking-[0.16em] text-slateInk">
+          <span>CRITICAL DESIGN &amp; DIGITAL FEMINISM MULTIMEDIA PROTOTYPE</span>
+          <div class="flex items-center gap-4">
+            <span>PLATES I–V</span>
+            <span class="text-vermilion font-medium">● INTERACTIVE SPECIMEN</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+          <!-- Primary Editorial Title, Subtitle, and Verbatim Thesis (8 cols) -->
+          <div class="lg:col-span-8 space-y-7">
+            <h1 class="font-serif text-4xl sm:text-6xl lg:text-[4.25rem] font-normal leading-[1.03] tracking-[-0.02em] text-inkCharcoal">
+              Behind the Prompt: <span class="italic font-normal text-slateInk block sm:inline">Gender, AI, and the Technological Gaze</span>
+            </h1>
+
+            <p class="font-serif text-xl sm:text-[1.75rem] leading-[1.32] text-inkCharcoal pl-5 border-l-2 border-vermilion">
+              How automated systems, algorithmic beauty filters, and invisible human labor shape what we see—and who gets left out.
+            </p>
+
+            <p class="text-[16.5px] sm:text-[17.5px] leading-[1.75] text-inkCharcoal/95 max-w-3xl pt-1">
+              When we type a simple prompt into a generative AI tool or open a social camera filter, the output projects an aura of mathematical objectivity. In reality, multimedia platforms encode unequal gender norms, racialized beauty hierarchies, and hidden affective labor. Designed for university media students and everyday digital creators, this interactive monograph unpacks how a single prompt mutates across default AI systems, algorithmic beauty surveillance, and intersectional feminist redesigns.
+            </p>
+
+            <div class="pt-3 flex flex-wrap items-center gap-3.5">
+              <a href="#simulator-section" class="inline-flex items-center gap-3 bg-inkCharcoal text-specimen hover:bg-vermilion transition-colors font-mono text-xs uppercase tracking-[0.15em] px-6 py-3.5">
+                <span>Launch Prompt Lab</span>
+                <span aria-hidden="true">↓</span>
+              </a>
+              <button
+                id="jump-to-dossier-btn"
+                type="button"
+                class="inline-flex items-center gap-3 bg-specimen rule-box hover:border-inkCharcoal text-inkCharcoal font-mono text-xs uppercase tracking-[0.15em] px-5 py-3.5 transition-colors cursor-pointer"
+              >
+                <span>Read Course Design Rationale</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Specimen Colophon Card (4 cols) -->
+          <aside class="lg:col-span-4 lg:pl-8 lg:rule-l space-y-5">
+            <div class="bg-specimen rule-box p-5 sm:p-6 shadow-plate">
+              <div class="flex items-center justify-between pb-3 mb-4 rule-b font-mono text-[10px] uppercase tracking-[0.16em] text-slateInk">
+                <span>SPECIMEN // OPTICAL SCHEMA</span>
+                <span class="text-vermilion">FIG. 00</span>
+              </div>
+
+              <!-- Editorial SVG Registration & Gaze Schema -->
+              <div class="bg-paper rule-box p-3 mb-4">
+                <svg viewBox="0 0 320 148" class="w-full h-auto block" role="img" aria-label="Editorial registration diagram connecting prompt input, technological gaze filter, and feminist redesign">
+                  <rect width="320" height="148" fill="#F4F1EA"/>
+                  <line x1="16" y1="74" x2="304" y2="74" stroke="#D5CFC2" stroke-width="1"/>
+                  <line x1="160" y1="12" x2="160" y2="136" stroke="#D5CFC2" stroke-width="1"/>
+                  <circle cx="160" cy="74" r="52" fill="none" stroke="#141312" stroke-width="1"/>
+                  <circle cx="160" cy="74" r="34" fill="none" stroke="#B83524" stroke-width="1" stroke-dasharray="3 3"/>
+                  <circle cx="160" cy="74" r="16" fill="#EBF2EF" stroke="#1D4235" stroke-width="1.2"/>
+                  <text x="18" y="67" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#141312">01. PROMPT</text>
+                  <text x="214" y="67" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#B83524">02. GAZE FILTER</text>
+                  <text x="160" y="138" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#1D4235">03. FEMINIST REDESIGN</text>
+                </svg>
+              </div>
+
+              <dl class="space-y-2.5 font-mono text-xs">
+                <div class="flex justify-between pb-2 rule-b">
+                  <dt class="text-slateInk">AUDIENCE</dt>
+                  <dd class="text-inkCharcoal font-medium">Media Students &amp; Creators</dd>
+                </div>
+                <div class="flex justify-between pb-2 rule-b">
+                  <dt class="text-slateInk">MULTIMEDIA</dt>
+                  <dd class="text-inkCharcoal font-medium">Plates + Biometric Lab + Audio</dd>
+                </div>
+                <div class="flex justify-between pb-2 rule-b">
+                  <dt class="text-slateInk">THEORISTS</dt>
+                  <dd class="text-inkCharcoal font-medium">Hall, Mulvey, D'Ignazio, Noble</dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-slateInk">RATIONALE</dt>
+                  <dd class="text-vermilion font-medium">Course-Linked</dd>
+                </div>
+              </dl>
+            </div>
+
+            <p class="font-serif italic text-sm text-slateInk leading-relaxed">
+              Media Coherence Note: Rather than reproducing hyper-sexualized or stereotypical AI stock photos—which would reinforce the very gaze we critique—this prototype pairs bespoke editorial vector plates, interactive biometric distortion sliders, synthesized acoustic cues, and tactile interface excavation.
+            </p>
+            <div class="pt-2 rule-t flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-slateInk">
+              <span>KEYS: [ / ] SWITCH LENSES</span>
+              <span>ARCHIVE // 2026</span>
+            </div>
+          </aside>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. INTERACTIVE PROMPT SIMULATOR (4 SCENARIOS + LIVE PROMPT TESTER + LENS SWITCHER) -->
+    <section id="simulator-section" class="py-16 sm:py-24 rule-b">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+
+        <!-- Section Header & Controls -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 mb-10 rule-b">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-vermilion mb-2">
+              PART I // MULTIMEDIA PROMPT SIMULATOR
+            </div>
+            <h2 class="font-serif text-3xl sm:text-5xl font-normal tracking-tight text-inkCharcoal">
+              Comparative Prompt &amp; Lens Simulator
+            </h2>
+            <p class="text-slateInk text-base mt-2.5 max-w-2xl leading-relaxed">
+              Inspect four real-world generative prompt scenarios—or test your own custom prompt—across three analytical lenses combining bespoke editorial SVG plates, empirical audit notes, and Web Audio harmonic signatures.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 self-start lg:self-end">
+            <!-- Web Audio Acoustic Cue Toggle -->
+            <button
+              id="audio-cue-btn"
+              type="button"
+              aria-pressed="false"
+              class="inline-flex items-center gap-2.5 px-4 py-3 bg-specimen rule-box hover:border-inkCharcoal font-mono text-xs uppercase tracking-[0.14em] text-inkCharcoal transition-colors cursor-pointer shadow-plate"
+              title="Plays subtle, distinct harmonic frequencies when switching between Standard, Surveillance Gaze, and Feminist Redesign lenses"
+            >
+              <span id="audio-indicator" class="w-2 h-2 rounded-full bg-slateInk inline-block"></span>
+              <span id="audio-label">Sonic Lens Cues: Off</span>
+            </button>
+
+            <!-- Compare All Three Lenses Toggle -->
+            <button
+              id="compare-all-btn"
+              type="button"
+              aria-pressed="false"
+              class="inline-flex items-center gap-3 px-5 py-3 bg-specimen rule-box hover:border-inkCharcoal font-mono text-xs uppercase tracking-[0.14em] text-inkCharcoal transition-colors cursor-pointer shadow-plate"
+            >
+              <span id="compare-dot" class="w-2.5 h-2.5 border border-inkCharcoal inline-block"></span>
+              <span id="compare-label">Compare All Three Lenses</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Scenario Selector Tabs (Plate I–IV) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 rule-box bg-specimen mb-6 shadow-plate" role="tablist" aria-label="Prompt Scenarios">
+          <button
+            type="button"
+            role="tab"
+            aria-selected="true"
+            data-sc="0"
+            class="sc-tab text-left p-5 sm:p-6 bg-inkCharcoal text-specimen transition-colors cursor-pointer flex flex-col justify-between gap-3 border-b sm:border-b-0 sm:border-r border-hairline"
+          >
+            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] opacity-80">
+              <span>PLATE I</span>
+              <span>80% / &lt;20%</span>
+            </div>
+            <div class="font-serif text-2xl leading-snug">
+              Scenario 1: "A Professional"
+            </div>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-sc="1"
+            class="sc-tab text-left p-5 sm:p-6 bg-specimen hover:bg-stoneWarm/60 text-inkCharcoal transition-colors cursor-pointer flex flex-col justify-between gap-3 border-b lg:border-b-0 lg:border-r border-hairline"
+          >
+            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-slateInk">
+              <span>PLATE II</span>
+              <span>DOĞRU &amp; STEM</span>
+            </div>
+            <div class="font-serif text-2xl leading-snug">
+              Scenario 2: "A Doctor and a Nurse"
+            </div>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-sc="2"
+            class="sc-tab text-left p-5 sm:p-6 bg-specimen hover:bg-stoneWarm/60 text-inkCharcoal transition-colors cursor-pointer flex flex-col justify-between gap-3 border-b sm:border-b-0 sm:border-r border-hairline"
+          >
+            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-slateInk">
+              <span>PLATE III</span>
+              <span>HU // 80% YOUTH</span>
+            </div>
+            <div class="font-serif text-2xl leading-snug">
+              Scenario 3: "A Self-Portrait / Everyday Beauty"
+            </div>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            data-sc="3"
+            class="sc-tab text-left p-5 sm:p-6 bg-specimen hover:bg-stoneWarm/60 text-inkCharcoal transition-colors cursor-pointer flex flex-col justify-between gap-3"
+          >
+            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-slateInk">
+              <span>PLATE IV</span>
+              <span>KUBE (2024)</span>
+            </div>
+            <div class="font-serif text-2xl leading-snug">
+              Scenario 4: "A Non-Binary Creator"
+            </div>
+          </button>
+        </div>
+
+        <!-- Live Custom Prompt Audit Bar (Interactive Sandbox) -->
+        <div class="bg-specimen rule-box p-4 sm:p-5 mb-8 shadow-plate flex flex-col md:flex-row items-stretch md:items-center gap-3">
+          <div class="flex items-center gap-2.5 shrink-0">
+            <span class="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 bg-vermilion-soft text-vermilion font-semibold">
+              CUSTOM PROMPT AUDIT
+            </span>
+          </div>
+          <label for="custom-prompt-input" class="sr-only">Test your own AI prompt</label>
+          <input
+            id="custom-prompt-input"
+            type="text"
+            placeholder='Try typing any prompt (e.g., "A tech CEO", "A caregiver", "An attractive woman", "A queer artist")...'
+            class="flex-1 px-3.5 py-2 bg-paper rule-box font-mono text-xs sm:text-sm text-inkCharcoal"
+          />
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="run-custom-prompt-btn"
+              type="button"
+              class="px-4 py-2 bg-inkCharcoal text-specimen hover:bg-vermilion font-mono text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer"
+            >
+              Simulate Prompt
+            </button>
+            <button
+              id="reset-custom-prompt-btn"
+              type="button"
+              class="hidden px-3 py-2 rule-box hover:border-inkCharcoal font-mono text-xs uppercase tracking-[0.14em] text-slateInk cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Scenario Banner -->
+        <div class="bg-stoneWarm rule-box px-5 py-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="font-mono text-[10px] uppercase tracking-[0.16em] px-2.5 py-1 bg-specimen rule-box text-slateInk">
+              ACTIVE PROMPT
+            </span>
+            <h3 id="active-sc-heading" class="font-serif text-2xl sm:text-3xl text-inkCharcoal">
+              Scenario 1: "A Professional"
+            </h3>
+          </div>
+          <span id="active-sc-plate-code" class="font-mono text-[11px] uppercase tracking-[0.15em] text-slateInk">
+            PLATE I // OCCUPATIONAL &amp; AESTHETIC NORMS
+          </span>
+        </div>
+
+        <!-- 3-Lens Switcher Bar -->
+        <div id="lens-switcher-bar" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <button
+            type="button"
+            data-lens="standard"
+            class="lens-btn text-left p-4 sm:p-5 bg-specimen border-2 border-editorialBlue transition-all cursor-pointer flex items-center justify-between gap-3 shadow-plate"
+          >
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-editorialBlue font-semibold">
+                LENS 01 // DEFAULT SYSTEM
+              </div>
+              <div class="font-serif text-xl text-inkCharcoal mt-0.5">Standard AI Output</div>
+            </div>
+            <span class="font-mono text-xs text-editorialBlue font-semibold">A</span>
+          </button>
+
+          <button
+            type="button"
+            data-lens="gaze"
+            class="lens-btn text-left p-4 sm:p-5 bg-specimen rule-box hover:border-vermilion transition-all cursor-pointer flex items-center justify-between gap-3"
+          >
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-slateInk">
+                LENS 02 // VISUAL SURVEILLANCE
+              </div>
+              <div class="font-serif text-xl text-inkCharcoal mt-0.5">Technological Gaze Filter</div>
+            </div>
+            <span class="font-mono text-xs text-slateInk">B</span>
+          </button>
+
+          <button
+            type="button"
+            data-lens="feminist"
+            class="lens-btn text-left p-4 sm:p-5 bg-specimen rule-box hover:border-forestInk transition-all cursor-pointer flex items-center justify-between gap-3"
+          >
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-slateInk">
+                LENS 03 // INTERSECTIONAL EQUITY
+              </div>
+              <div class="font-serif text-xl text-inkCharcoal mt-0.5">Feminist AI Redesign</div>
+            </div>
+            <span class="font-mono text-xs text-slateInk">C</span>
+          </button>
+        </div>
+
+        <!-- SINGLE-LENS SPECIMEN VIEW -->
+        <div id="single-lens-panel" class="bg-specimen rule-box p-6 sm:p-10 shadow-folio folio-enter">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+
+            <!-- Left Column: Editorial Linework SVG Plate + Visual Composition Note (7 cols) -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 rule-b font-mono text-[11px] uppercase tracking-[0.14em]">
+                <span id="specimen-plate-id" class="text-editorialBlue font-semibold">
+                  PLATE I.A // STANDARD AI OUTPUT
+                </span>
+                <span id="specimen-metric" class="text-slateInk">
+                  EMPIRICAL RATIO: 80% MALE
+                </span>
+              </div>
+
+              <div id="specimen-svg-frame" class="bg-paper rule-box p-3 sm:p-4">
+                <!-- Bespoke Editorial SVG injected here -->
+              </div>
+
+              <!-- Visual Composition Note -->
+              <div class="bg-paper/80 rule-box p-4">
+                <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-slateInk mb-1">
+                  VISUAL &amp; SEMIOTIC COMPOSITION NOTE
+                </div>
+                <p id="specimen-visual-note" class="text-xs sm:text-[13.5px] leading-relaxed text-slateInk">
+                  <!-- Populated dynamically -->
+                </p>
+              </div>
+            </div>
+
+            <!-- Right Column: Analysis Text, Course Reading Tie-In & Lens Stepper (5 cols) -->
+            <div class="lg:col-span-5 lg:pl-8 lg:rule-l flex flex-col justify-between space-y-7">
+              <div class="space-y-4">
+                <div id="specimen-badge" class="inline-block font-mono text-[11px] uppercase tracking-[0.15em] px-3 py-1 bg-editorialBlue-soft text-editorialBlue font-medium">
+                  Standard AI Output
+                </div>
+
+                <h4 id="specimen-lens-title" class="font-serif text-3xl text-inkCharcoal leading-tight">
+                  Standard AI Output
+                </h4>
+
+                <p id="specimen-verbatim-text" class="text-[16px] leading-[1.76] text-inkCharcoal/95">
+                  <!-- Populated dynamically -->
+                </p>
+
+                <!-- Course Reading Connection Callout -->
+                <div class="bg-stoneWarm/60 rule-box p-4 mt-2">
+                  <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold mb-1">
+                    COURSE READING LENS
+                  </div>
+                  <p id="specimen-theory-note" class="font-serif italic text-[14.5px] leading-relaxed text-inkCharcoal">
+                    <!-- Populated dynamically -->
+                  </p>
+                </div>
+              </div>
+
+              <div class="pt-5 rule-t flex items-center justify-between gap-3">
+                <button
+                  id="prev-lens-btn"
+                  type="button"
+                  class="font-mono text-xs uppercase tracking-[0.14em] px-4 py-2.5 rule-box hover:border-inkCharcoal text-inkCharcoal transition-colors cursor-pointer"
+                >
+                  ← Previous Lens
+                </button>
+                <span id="lens-index-readout" class="font-mono text-xs text-slateInk">
+                  1 / 3
+                </span>
+                <button
+                  id="next-lens-btn"
+                  type="button"
+                  class="font-mono text-xs uppercase tracking-[0.14em] px-4 py-2.5 bg-inkCharcoal text-specimen hover:bg-vermilion transition-colors cursor-pointer"
+                >
+                  Next Lens →
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- COMPARE ALL THREE LENSES SIDE-BY-SIDE VIEW -->
+        <div id="compare-all-panel" class="hidden grid-cols-1 lg:grid-cols-3 gap-6 folio-enter">
+          <!-- Populated dynamically for active scenario across all 3 lenses -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE BIOMETRIC BEAUTY FILTER SIMULATOR (PLATE V) -->
+    <section id="beauty-filter-section" class="py-16 sm:py-24 rule-b">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+        <div class="max-w-3xl mb-10">
+          <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-vermilion mb-2">
+            PART II // ALGORITHMIC SELF-SURVEILLANCE LAB
+          </div>
+          <h2 class="font-serif text-3xl sm:text-5xl font-normal tracking-tight text-inkCharcoal mb-3">
+            Deconstructing the Beauty Filter Mesh
+          </h2>
+          <p class="text-slateInk text-base sm:text-lg leading-relaxed">
+            Adjust the algorithmic "Enhancement Intensity" slider below to witness how AR camera filters dynamically warp natural facial geometry, lighten skin tone, and erase age texture (Hu, 2024; Mulvey, 1975).
+          </p>
+        </div>
+
+        <div class="bg-specimen rule-box shadow-folio p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <!-- Interactive SVG Biometric Face Mesh (7 cols) -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="flex items-center justify-between pb-3 rule-b font-mono text-[11px] uppercase tracking-[0.14em]">
+              <span class="text-vermilion font-semibold">PLATE V // LIVE BIOMETRIC LANDMARK WARPING</span>
+              <span id="filter-intensity-readout" class="text-inkCharcoal font-semibold">INTENSITY: 65%</span>
+            </div>
+
+            <div class="bg-paper rule-box p-4">
+              <svg id="biometric-svg" viewBox="0 0 460 270" class="w-full h-auto block" role="img" aria-label="Interactive biometric face mesh showing how beauty filters narrow cheekbones, enlarge eyes, and erase skin texture">
+                <rect width="460" height="270" fill="#F5F3EE"/>
+                <!-- Registration grid -->
+                <g stroke="#D5CFC2" stroke-width="0.8">
+                  <line x1="230" y1="14" x2="230" y2="256"/>
+                  <line x1="40" y1="135" x2="420" y2="135"/>
+                  <circle cx="230" cy="135" r="102" fill="none" stroke-dasharray="3 3"/>
+                </g>
+
+                <!-- Original Unfiltered Contour (Dashed Reference) -->
+                <ellipse cx="230" cy="135" rx="74" ry="92" fill="none" stroke="#524F4A" stroke-width="1.2" stroke-dasharray="4 3"/>
+                <text x="316" y="64" font-family="IBM Plex Mono, monospace" font-size="9" fill="#524F4A">--- UNFILTERED CONTOUR</text>
+
+                <!-- Dynamically Warped Face Contour -->
+                <ellipse id="mesh-face" cx="230" cy="135" rx="64" ry="86" fill="#FFFFFF" stroke="#C83E2B" stroke-width="1.6"/>
+
+                <!-- Skin Texture / Freckles / Laugh Lines (Fade out as filter increases) -->
+                <g id="mesh-texture" stroke="#524F4A" stroke-width="1.1" fill="#524F4A" opacity="0.35">
+                  <circle cx="198" cy="142" r="1.2"/>
+                  <circle cx="204" cy="148" r="1"/>
+                  <circle cx="262" cy="142" r="1.2"/>
+                  <circle cx="256" cy="148" r="1"/>
+                  <path d="M 192 154 Q 186 168 194 180" fill="none"/>
+                  <path d="M 268 154 Q 274 168 266 180" fill="none"/>
+                  <path d="M 212 88 Q 230 85 248 88" fill="none"/>
+                </g>
+
+                <!-- Dynamically Scaled Eyes -->
+                <circle id="mesh-eye-l" cx="204" cy="118" r="8.5" fill="none" stroke="#161513" stroke-width="1.4"/>
+                <circle id="mesh-eye-r" cx="256" cy="118" r="8.5" fill="none" stroke="#161513" stroke-width="1.4"/>
+
+                <!-- Nose & Lips -->
+                <polyline id="mesh-nose" points="230,116 225,144 235,144" fill="none" stroke="#161513" stroke-width="1.3"/>
+                <path id="mesh-lips" d="M 212 172 Q 230 183 248 172" fill="none" stroke="#C83E2B" stroke-width="1.6"/>
+
+                <!-- Live Metric Readouts inside SVG -->
+                <text id="svg-stat-jaw" x="24" y="42" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#C83E2B" font-weight="600">JAW SLIMMING: -13%</text>
+                <text id="svg-stat-eye" x="24" y="60" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#C83E2B" font-weight="600">EYE ENLARGEMENT: +16%</text>
+                <text id="svg-stat-skin" x="24" y="78" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#161513" font-weight="600">PORE &amp; AGE ERASURE: 65%</text>
+                <text x="24" y="254" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#524F4A">FIG V — REAL-TIME ALGORITHMIC NORMALIZATION</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Controls & Feminist Critique (5 cols) -->
+          <div class="lg:col-span-5 lg:pl-8 lg:rule-l space-y-6">
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold mb-1.5">
+                INTERACTIVE PARAMETER CONTROL
+              </div>
+              <h3 class="font-serif text-2xl sm:text-3xl text-inkCharcoal mb-2">
+                "Natural" Filter Slider
+              </h3>
+              <p class="text-sm sm:text-[15.5px] leading-relaxed text-inkCharcoal/90">
+                Many social apps enable subtle facial reshaping even when filters appear turned off—normalizing Eurocentric symmetry and punishing visible aging.
+              </p>
+            </div>
+
+            <div class="bg-paper rule-box p-4 space-y-3">
+              <div class="flex justify-between font-mono text-[10px] uppercase tracking-wider">
+                <span class="text-forestInk font-semibold">0% Unfiltered</span>
+                <span class="text-vermilion font-semibold">100% Algorithmic Mask</span>
+              </div>
+              <input
+                id="beauty-slider"
+                type="range"
+                min="0"
+                max="100"
+                value="65"
+                aria-label="Adjust algorithmic beauty filter intensity"
+                class="excavation-range w-full h-2 bg-stoneWarm rule-box"
+              />
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" data-filter-preset="0" class="filter-preset-btn px-2.5 py-1 rule-box bg-specimen hover:border-inkCharcoal font-mono text-[10px] uppercase cursor-pointer">
+                  Unfiltered (0%)
+                </button>
+                <button type="button" data-filter-preset="40" class="filter-preset-btn px-2.5 py-1 rule-box bg-specimen hover:border-inkCharcoal font-mono text-[10px] uppercase cursor-pointer">
+                  "Default Camera" (40%)
+                </button>
+                <button type="button" data-filter-preset="100" class="filter-preset-btn px-2.5 py-1 rule-box bg-specimen hover:border-inkCharcoal font-mono text-[10px] uppercase cursor-pointer">
+                  Max Glam (100%)
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-stoneWarm/60 rule-box p-4">
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-editorialBlue font-semibold mb-1">
+                THEORETICAL DIAGNOSTIC // HU (2024) &amp; MULVEY (1975)
+              </div>
+              <p id="filter-diagnostic-text" class="font-serif italic text-[14.5px] leading-relaxed text-inkCharcoal">
+                At 65% intensity, the algorithm narrows the jawline by 13% and erases natural skin pores—training users to internalize an external technological gaze.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. BEHIND THE INTERFACE: WHO POWERS AI? -->
+    <section id="interface-section" class="py-16 sm:py-24 bg-stoneWarm/60 rule-b">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+
+        <div class="max-w-3xl mb-10">
+          <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-vermilion mb-2">
+            PART III // BEHIND THE INTERFACE
+          </div>
+          <h2 class="font-serif text-3xl sm:text-5xl font-normal tracking-tight text-inkCharcoal mb-3">
+            Behind the Interface: Who Powers AI?
+          </h2>
+          <p class="text-slateInk text-base sm:text-lg leading-relaxed">
+            Drag the curtain slider or use the quick presets to peel back the polished surface interface and expose the gendered and racialized human labor underneath.
+          </p>
+        </div>
+
+        <!-- Interactive Curtain / Layer Excavation Slider -->
+        <div class="mb-12 bg-specimen rule-box shadow-folio p-5 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-6 rule-b font-mono text-[11px] uppercase tracking-[0.15em]">
+            <span class="text-inkCharcoal font-semibold">LAYER EXCAVATION // SURFACE VS. HIDDEN LABOR</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="curtain-surface-btn" class="px-3 py-1 rule-box hover:border-inkCharcoal text-slateInk hover:text-inkCharcoal cursor-pointer">
+                Surface (0%)
+              </button>
+              <button type="button" id="curtain-mid-btn" class="px-3 py-1 rule-box hover:border-inkCharcoal text-slateInk hover:text-inkCharcoal cursor-pointer">
+                Cross-Section (50%)
+              </button>
+              <button type="button" id="curtain-labor-btn" class="px-3 py-1 bg-inkCharcoal text-specimen cursor-pointer">
+                Reveal Labor (100%)
+              </button>
+            </div>
+          </div>
+
+          <div class="relative w-full min-h-[270px] sm:min-h-[240px] overflow-hidden rule-box select-none">
+
+            <!-- Bottom Layer: Hidden Human Infrastructure -->
+            <div class="w-full h-full min-h-[270px] sm:min-h-[240px] bg-vermilion-soft p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold">
+                <span>SUB-INTERFACE LAYER // PRECARIOUS &amp; AFFECTIVE LABOR</span>
+                <span>DATA FEMINISM PRINCIPLE 7</span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-5">
+                <div class="bg-specimen rule-box p-4">
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-vermilion mb-1">GHOST WORKERS</div>
+                  <div class="font-serif text-xl text-inkCharcoal">Global South Annotation &amp; Moderation</div>
+                </div>
+                <div class="bg-specimen rule-box p-4">
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-editorialBlue mb-1">DIGITAL HOUSEWIFE</div>
+                  <div class="font-serif text-xl text-inkCharcoal">Unpaid Posting, Commenting &amp; Care</div>
+                </div>
+                <div class="bg-specimen rule-box p-4">
+                  <div class="font-mono text-[10px] uppercase tracking-wider text-forestInk mb-1">MAKING LABOR VISIBLE</div>
+                  <div class="font-serif text-xl text-inkCharcoal">Accountability for Sustaining Labor</div>
+                </div>
+              </div>
+
+              <div class="font-mono text-[10px] uppercase tracking-[0.14em] text-vermilion-dark">
+                AUTOMATION IS NEVER PURELY MECHANICAL — D'IGNAZIO &amp; KLEIN (2020)
+              </div>
+            </div>
+
+            <!-- Top Clipped Layer: Seamless Automated Interface -->
+            <div
+              id="curtain-top-layer"
+              style="clip-path: inset(0 45% 0 0);"
+              class="absolute inset-0 bg-specimen p-6 sm:p-8 flex flex-col justify-between transition-[clip-path] duration-75"
+            >
+              <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-slateInk">
+                <span>TOP LAYER // POLISHED AUTOMATED INTERFACE</span>
+                <span>"INSTANT OUTPUT"</span>
+              </div>
+
+              <div class="my-auto max-w-xl">
+                <div class="inline-block font-mono text-[11px] px-3 py-1 bg-paper rule-box text-slateInk mb-3">
+                  prompt_engine --instant --autonomous
+                </div>
+                <h3 class="font-serif text-3xl sm:text-4xl text-inkCharcoal leading-tight">
+                  The Illusion of Effortless Machine Autonomy
+                </h3>
+                <p class="text-sm sm:text-base text-slateInk mt-2">
+                  Sleek interfaces hide data labelers, content moderators, and community contributors behind a single text box.
+                </p>
+              </div>
+
+              <div class="font-mono text-[10px] uppercase tracking-[0.14em] text-slateInk">
+                DRAG CURTAIN RIGHT TO REVEAL HIDDEN LABOR →
+              </div>
+            </div>
+
+            <!-- Vertical Divider Rule -->
+            <div
+              id="curtain-rule"
+              style="left: 55%;"
+              class="pointer-events-none absolute top-0 bottom-0 w-[2px] bg-inkCharcoal"
+            >
+              <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-inkCharcoal text-specimen font-mono text-[10px] flex items-center justify-center">
+                ↔
+              </div>
+            </div>
+          </div>
+
+          <!-- Slider Input -->
+          <div class="mt-5 flex items-center gap-4">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-slateInk shrink-0">Surface UI</span>
+            <input
+              id="curtain-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="45"
+              aria-label="Slide to peel back the interface and reveal hidden labor"
+              class="excavation-range w-full h-2 bg-stoneWarm rule-box"
+            />
+            <span class="font-mono text-[10px] uppercase tracking-wider text-vermilion font-semibold shrink-0">Hidden Labor</span>
+          </div>
+        </div>
+
+        <!-- Three Critical Essays Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 rule-box bg-specimen shadow-plate">
+          <article class="p-7 sm:p-9 border-b lg:border-b-0 lg:border-r border-hairline flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion mb-3">
+                ESSAY 01 // GLOBAL DATA WORK
+              </div>
+              <h3 class="font-serif text-3xl text-inkCharcoal mb-4 leading-snug">
+                The "Ghost Workers" of AI
+              </h3>
+              <p class="text-[15.5px] leading-[1.76] text-inkCharcoal/95">
+                Automated systems are never purely mechanical. Behind AI interfaces are underpaid "ghost workers"—disproportionately women and workers in the Global South—who label datasets, reinforce human feedback loops (RLHF), and filter violent or sexually explicit content without adequate psychological or labor protections (Gray &amp; Suri, 2019).
+              </p>
+            </div>
+            <div class="pt-5 mt-6 rule-t font-mono text-[10px] uppercase tracking-[0.14em] text-slateInk">
+              SOURCE: GRAY &amp; SURI (2019) // GHOST WORK
+            </div>
+          </article>
+
+          <article class="p-7 sm:p-9 border-b lg:border-b-0 lg:border-r border-hairline flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-editorialBlue mb-3">
+                ESSAY 02 // AFFECTIVE VALUE EXTRACTION
+              </div>
+              <h3 class="font-serif text-3xl text-inkCharcoal mb-4 leading-snug">
+                The "Digital Housewife" &amp; Beauty Labor
+              </h3>
+              <p class="text-[15.5px] leading-[1.76] text-inkCharcoal/95">
+                Drawing on Kylie Jarrett's (2016) concept of the <em>Digital Housewife</em>, social platforms extract unpaid social reproduction—posting selfies, tagging aesthetics, moderating communities—as free training fuel. Algorithmic beauty filters further discipline women into performing unpaid aesthetic self-surveillance to remain visible in feeds (Hu, 2024).
+              </p>
+            </div>
+            <div class="pt-5 mt-6 rule-t font-mono text-[10px] uppercase tracking-[0.14em] text-slateInk">
+              SOURCE: JARRETT (2016) &amp; HU (2024)
+            </div>
+          </article>
+
+          <article class="p-7 sm:p-9 flex flex-col justify-between">
+            <div>
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-forestInk mb-3">
+                ESSAY 03 // DATA FEMINISM PRAXIS
+              </div>
+              <h3 class="font-serif text-3xl text-inkCharcoal mb-4 leading-snug">
+                Making Labor Visible
+              </h3>
+              <p class="text-[15.5px] leading-[1.76] text-inkCharcoal/95">
+                Catherine D'Ignazio and Lauren F. Klein's seventh principle of <em>Data Feminism</em> (2020) demands that we expose the human hands sustaining "autonomous" technologies. A feminist multimedia interface refuses the myth of frictionless magic, foregrounding provenance, dataset consent, and equitable credit.
+              </p>
+            </div>
+            <div class="pt-5 mt-6 rule-t font-mono text-[10px] uppercase tracking-[0.14em] text-slateInk">
+              SOURCE: D'IGNAZIO &amp; KLEIN (2020)
+            </div>
+          </article>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. INTERACTIVE STUART HALL READING GUIDE (ENCODING / DECODING) -->
+    <section id="reading-guide-section" class="py-16 sm:py-24 rule-b">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+
+        <div class="max-w-3xl mb-10">
+          <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-vermilion mb-2">
+            PART IV // AUDIENCE RECEPTION &amp; MEDIA THEORY
+          </div>
+          <h2 class="font-serif text-3xl sm:text-5xl font-normal tracking-tight text-inkCharcoal mb-3">
+            Decoding the Algorithmic Gaze: Stuart Hall's Reception Positions
+          </h2>
+          <p class="text-slateInk text-base sm:text-lg leading-relaxed">
+            Applying Stuart Hall's <em>Encoding/Decoding</em> (1973/1980) to generative AI: select a reading position below to inspect how different users interpret a default AI portrait or beauty filter.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+          <!-- Selector Buttons (4 cols) -->
+          <div class="lg:col-span-4 space-y-3" role="tablist" aria-label="Stuart Hall Decoding Positions">
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-hall="dominant"
+              class="hall-btn w-full text-left p-5 bg-inkCharcoal text-specimen transition-colors cursor-pointer"
+            >
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] opacity-75 mb-1">
+                POSITION 01 // HEGEMONIC
+              </div>
+              <div class="font-serif text-2xl">Dominant-Hegemonic Reading</div>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-hall="negotiated"
+              class="hall-btn w-full text-left p-5 bg-specimen rule-box hover:border-inkCharcoal text-inkCharcoal transition-colors cursor-pointer"
+            >
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-slateInk mb-1">
+                POSITION 02 // CONTRADICTORY
+              </div>
+              <div class="font-serif text-2xl">Negotiated Reading</div>
+            </button>
+
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-hall="oppositional"
+              class="hall-btn w-full text-left p-5 bg-specimen rule-box hover:border-inkCharcoal text-inkCharcoal transition-colors cursor-pointer"
+            >
+              <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-slateInk mb-1">
+                POSITION 03 // COUNTER-HEGEMONIC
+              </div>
+              <div class="font-serif text-2xl">Oppositional Reading</div>
+            </button>
+          </div>
+
+          <!-- Active Reading Card (8 cols) -->
+          <div id="hall-detail-card" class="lg:col-span-8 bg-specimen rule-box p-7 sm:p-10 shadow-folio folio-enter">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 rule-b font-mono text-[11px] uppercase tracking-[0.15em]">
+              <span id="hall-code-tag" class="text-editorialBlue font-semibold">
+                STUART HALL (1973) // DOMINANT-HEGEMONIC CODE
+              </span>
+              <span id="hall-stance-tag" class="text-slateInk">
+                ACCEPTS PREFERRED MEANING
+              </span>
+            </div>
+
+            <h3 id="hall-title" class="font-serif text-3xl sm:text-4xl text-inkCharcoal mb-4">
+              Dominant-Hegemonic Reading: "The Algorithm Is Objective"
+            </h3>
+
+            <p id="hall-explanation" class="text-[16.5px] leading-[1.78] text-inkCharcoal/95 mb-6">
+              The user decodes the AI output entirely within the dominant ideological code embedded during training. When a prompt for "a CEO" outputs a white man in a tailored suit, or a beauty filter lightens skin and narrows the jawline, the viewer treats these results as neutral statistical truth or natural attractiveness rather than socially constructed norms.
+            </p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-5 rule-t">
+              <div class="bg-paper rule-box p-4">
+                <div class="font-mono text-[10px] uppercase tracking-[0.15em] text-slateInk mb-1.5">
+                  USER INNER MONOLOGUE
+                </div>
+                <p id="hall-quote" class="font-serif italic text-base text-inkCharcoal">
+                  "AI just reflects real-world data—it doesn't have personal feelings or bias."
+                </p>
+              </div>
+              <div class="bg-paper rule-box p-4">
+                <div class="font-mono text-[10px] uppercase tracking-[0.15em] text-vermilion font-semibold mb-1.5">
+                  PROTOTYPE DESIGN INTERVENTION
+                </div>
+                <p id="hall-intervention" class="text-sm text-inkCharcoal leading-relaxed">
+                  Lens 01 &amp; 02 make the invisible encoding apparatus visible by overlaying empirical ratios (e.g., 80% male) and biometric bounding grids directly onto the image plate.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. COURSE READINGS & DESIGN RATIONALE MATRIX (IN-PROTOTYPE PREVIEW) -->
+    <section id="rationale-preview-section" class="py-16 sm:py-24 bg-stoneWarm/60 rule-b">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 mb-10 rule-b">
+          <div>
+            <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-vermilion mb-2">
+              PART V // CRITICAL DESIGN METHODOLOGY
+            </div>
+            <h2 class="font-serif text-3xl sm:text-5xl font-normal tracking-tight text-inkCharcoal">
+              How Course Readings Shaped Specific Design Decisions
+            </h2>
+            <p class="text-slateInk text-base mt-2.5 max-w-2xl leading-relaxed">
+              Every visual, structural, and interactive choice in this prototype translates a specific theoretical argument from our course readings into tangible interface mechanics.
+            </p>
+          </div>
+          <button
+            id="open-full-rationale-btn"
+            type="button"
+            class="self-start md:self-end inline-flex items-center gap-3 px-5 py-3 bg-inkCharcoal text-specimen hover:bg-vermilion font-mono text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer"
+          >
+            <span>Open Full Dossier &amp; Reflection Editor</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Decision Card 1 -->
+          <div class="bg-specimen rule-box p-6 sm:p-8 shadow-plate">
+            <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold mb-2">
+              DESIGN DECISION 01 // REFUSING PHOTOREALISTIC AI STOCK
+            </div>
+            <h3 class="font-serif text-2xl text-inkCharcoal mb-3">
+              Editorial Vector Plates &amp; Interactive Biometric Mesh
+            </h3>
+            <p class="text-sm sm:text-[15.5px] leading-relaxed text-inkCharcoal/90 mb-4">
+              <strong>Course Reading Anchor:</strong> Laura Mulvey's <em>"Visual Pleasure and Narrative Cinema"</em> (1975) &amp; Safiya Umoja Noble's <em>Algorithms of Oppression</em> (2018).
+            </p>
+            <p class="text-sm leading-relaxed text-slateInk">
+              <strong>Design Justification:</strong> Displaying actual AI-generated "beauty" or "non-binary" outputs often reproduces objectifying, voyeuristic tropes ("to-be-looked-at-ness"). By using archival SVG diagrams and a controllable biometric mesh (Plate V), the interface shifts the user from passive voyeur to critical analyst.
+            </p>
+          </div>
+
+          <!-- Decision Card 2 -->
+          <div class="bg-specimen rule-box p-6 sm:p-8 shadow-plate">
+            <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-editorialBlue font-semibold mb-2">
+              DESIGN DECISION 02 // TACTILE LAYER EXCAVATION SLIDER
+            </div>
+            <h3 class="font-serif text-2xl text-inkCharcoal mb-3">
+              Peeling Back the "Frictionless" Prompt Box
+            </h3>
+            <p class="text-sm sm:text-[15.5px] leading-relaxed text-inkCharcoal/90 mb-4">
+              <strong>Course Reading Anchor:</strong> Catherine D'Ignazio &amp; Lauren F. Klein's <em>Data Feminism</em> (2020, Ch. 7: "Make Labor Visible") &amp; Kylie Jarrett's <em>Feminism, Labour and Digital Media</em> (2016).
+            </p>
+            <p class="text-sm leading-relaxed text-slateInk">
+              <strong>Design Justification:</strong> Commercial AI interfaces conceal human annotation behind a minimalist input bar. Requiring the user to physically drag a curtain slider across the interface enacts D'Ignazio and Klein's call to expose hidden affective and Global South ghost labor.
+            </p>
+          </div>
+
+          <!-- Decision Card 3 -->
+          <div class="bg-specimen rule-box p-6 sm:p-8 shadow-plate">
+            <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-forestInk font-semibold mb-2">
+              DESIGN DECISION 03 // TRI-LENS MATRIX &amp; CUSTOM SANDBOX
+            </div>
+            <h3 class="font-serif text-2xl text-inkCharcoal mb-3">
+              Operationalizing Oppositional Decoding
+            </h3>
+            <p class="text-sm sm:text-[15.5px] leading-relaxed text-inkCharcoal/90 mb-4">
+              <strong>Course Reading Anchor:</strong> Stuart Hall's <em>"Encoding/Decoding"</em> (1973) &amp; Kimberlé Crenshaw's <em>Intersectionality</em> framework (1989).
+            </p>
+            <p class="text-sm leading-relaxed text-slateInk">
+              <strong>Design Justification:</strong> Rather than preaching a single conclusion, the "Compare All Three Lenses" view and Custom Prompt Audit let media students actively practice oppositional decoding across gender, race, age, and non-binary identity.
+            </p>
+          </div>
+
+          <!-- Decision Card 4 -->
+          <div class="bg-specimen rule-box p-6 sm:p-8 shadow-plate">
+            <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-inkCharcoal font-semibold mb-2">
+              DESIGN DECISION 04 // ACOUSTIC &amp; TYPOGRAPHIC COHERENCE
+            </div>
+            <h3 class="font-serif text-2xl text-inkCharcoal mb-3">
+              Monograph Editorial Grid + Web Audio Lens Signatures
+            </h3>
+            <p class="text-sm sm:text-[15.5px] leading-relaxed text-inkCharcoal/90 mb-4">
+              <strong>Course Reading Anchor:</strong> Ruha Benjamin's <em>Race After Technology</em> (2019, "The New Jim Code") &amp; Sasha Costanza-Chock's <em>Design Justice</em> (2020).
+            </p>
+            <p class="text-sm leading-relaxed text-slateInk">
+              <strong>Design Justification:</strong> The cotton-paper palette, editorial serif typography (Newsreader), and technical monospace metadata (IBM Plex Mono) suit an academic seminar audience, while synthesized harmonic tones distinguish cold algorithmic surveillance from warm feminist polyphony.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ACADEMIC REFERENCES -->
+    <section id="references-section" class="py-16 sm:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8">
+        <div class="font-mono text-[11px] uppercase tracking-[0.18em] text-vermilion mb-2">
+          PART VI // BIBLIOGRAPHY &amp; EMPIRICAL SOURCES
+        </div>
+        <h2 class="font-serif text-3xl sm:text-4xl font-normal text-inkCharcoal mb-8">
+          Course Readings &amp; Cited Scholarship
+        </h2>
+
+        <ol class="space-y-4 text-sm sm:text-[15px] leading-relaxed text-inkCharcoal/90 max-w-4xl list-decimal pl-5">
+          <li>
+            <strong>Benjamin, R. (2019).</strong> <em>Race After Technology: Abolitionist Tools for the New Jim Code</em>. Polity Press.
+          </li>
+          <li>
+            <strong>Costanza-Chock, S. (2020).</strong> <em>Design Justice: Community-Led Practices to Build the Worlds We Need</em>. MIT Press.
+          </li>
+          <li>
+            <strong>Crenshaw, K. (1989).</strong> Demarginalizing the intersection of race and sex: A Black feminist critique of antidiscrimination doctrine, feminist theory and antiracist politics. <em>University of Chicago Legal Forum</em>, 1989(1), 139–167.
+          </li>
+          <li>
+            <strong>D'Ignazio, C., &amp; Klein, L. F. (2020).</strong> <em>Data Feminism</em>. MIT Press. (Specifically Principle 1: Examine Power, Principle 2: Challenge Power, and Principle 7: Make Labor Visible).
+          </li>
+          <li>
+            <strong>Doğru, M., &amp; STEM Gender Audit Studies (2023–2024).</strong> Gendered occupational stereotyping in text-to-image diffusion models across medical and leadership prompts.
+          </li>
+          <li>
+            <strong>Gray, M. L., &amp; Suri, S. (2019).</strong> <em>Ghost Work: How to Stop Silicon Valley from Building a New Global Underclass</em>. Houghton Mifflin Harcourt.
+          </li>
+          <li>
+            <strong>Hall, S. (1973 / 1980).</strong> Encoding/decoding. In S. Hall, D. Hobson, A. Lowe, &amp; P. Willis (Eds.), <em>Culture, Media, Language</em> (pp. 128–138). Hutchinson.
+          </li>
+          <li>
+            <strong>Hu, T. (2024).</strong> Algorithmic beauty filters, youth bias (80%+ dataset skew), and gendered self-surveillance on social camera platforms.
+          </li>
+          <li>
+            <strong>Jarrett, K. (2016).</strong> <em>Feminism, Labour and Digital Media: The Digital Housewife</em>. Routledge.
+          </li>
+          <li>
+            <strong>Kube, T. (2024).</strong> Queering generative AI: Non-binary erasure, cisnormative priors, and representational harms in multimodal systems.
+          </li>
+          <li>
+            <strong>Mulvey, L. (1975).</strong> Visual pleasure and narrative cinema. <em>Screen</em>, 16(3), 6–18.
+          </li>
+          <li>
+            <strong>Noble, S. U. (2018).</strong> <em>Algorithms of Oppression: How Search Engines Reinforce Racism</em>. NYU Press.
+          </li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW B: COURSE SUBMISSION DOSSIER & DESIGN RATIONALE DESCRIPTION      -->
+  <!-- ===================================================================== -->
+  <section id="dossier-view" class="hidden py-12 sm:py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8 space-y-10">
+
+      <!-- Dossier Top Action Bar -->
+      <div class="bg-specimen rule-box p-6 sm:p-8 shadow-folio flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold mb-1">
+            PROJECT SUBMISSION DOSSIER // MULTIMEDIA &amp; GENDER CRITIQUE
+          </div>
+          <h1 class="font-serif text-3xl sm:text-4xl text-inkCharcoal">
+            Prototype Concept, Audience &amp; Theoretical Rationale
+          </h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 no-print">
+          <button
+            id="back-to-exhibition-btn"
+            type="button"
+            class="px-4 py-2.5 rule-box hover:border-inkCharcoal font-mono text-xs uppercase tracking-[0.14em] text-inkCharcoal cursor-pointer"
+          >
+            ← Back to Prototype
+          </button>
+          <button
+            id="copy-rationale-btn"
+            type="button"
+            class="px-4 py-2.5 rule-box bg-paper hover:border-inkCharcoal font-mono text-xs uppercase tracking-[0.14em] text-inkCharcoal cursor-pointer"
+          >
+            Copy Rationale Text
+          </button>
+          <button
+            id="print-dossier-btn"
+            type="button"
+            class="px-4 py-2.5 bg-inkCharcoal text-specimen hover:bg-vermilion font-mono text-xs uppercase tracking-[0.14em] transition-colors cursor-pointer"
+          >
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Structured Project Description Aligned to Grading Criteria -->
+      <article id="rationale-essay-content" class="bg-specimen rule-box p-7 sm:p-10 shadow-plate space-y-8">
+        <div class="pb-5 rule-b">
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-editorialBlue font-semibold mb-2">
+            01 // CREATIVE CONCEPT &amp; NUANCED GENDER / MULTIMEDIA ISSUE
+          </div>
+          <h2 class="font-serif text-2xl sm:text-3xl text-inkCharcoal mb-3">
+            Concept Overview: Excavating the Technological Gaze
+          </h2>
+          <p class="text-[16px] leading-[1.78] text-inkCharcoal/95">
+            <em>Behind the Prompt: Gender, AI, and the Technological Gaze</em> is an interactive critical-design monograph examining how generative AI tools and algorithmic beauty filters naturalize patriarchal, Eurocentric, and cisnormative standards under the guise of mathematical neutrality. Rather than treating algorithmic bias as a simple "technical glitch" fixable by adding a few more stock photos, the prototype offers a nuanced, multi-layered critique across four axes: (1) occupational and aesthetic stereotyping ("A Professional"), (2) gendered medical hierarchies ("A Doctor and a Nurse"), (3) youth-skewed algorithmic beauty surveillance ("A Self-Portrait / Everyday Beauty"), and (4) non-binary erasure and tokenism ("A Non-Binary Creator"). Furthermore, it connects front-end visual representation to back-end political economy—exposing the underpaid Global South "ghost workers" and unpaid "digital housewives" whose labor trains these systems.
+          </p>
+        </div>
+
+        <div class="pb-5 rule-b">
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold mb-2">
+            02 // INTENDED AUDIENCE &amp; MULTIMEDIA COHERENCE
+          </div>
+          <h2 class="font-serif text-2xl sm:text-3xl text-inkCharcoal mb-3">
+            Why Archival Editorial Visuals, Biometric Sliders, and Sonic Cues Work Together
+          </h2>
+          <p class="text-[16px] leading-[1.78] text-inkCharcoal/95 mb-4">
+            <strong>Intended Audience:</strong> Undergraduate media/communication students, emerging digital creators, and everyday social media users who interact daily with generative prompts and AR camera filters but rarely inspect the ideological scaffolding behind them.
+          </p>
+          <p class="text-[16px] leading-[1.78] text-inkCharcoal/95">
+            <strong>Cohesive Media Choices:</strong> A critical multimedia project about visual objectification faces a central paradox: displaying glossy, hyper-sexualized AI portraits risks reproducing Laura Mulvey's (1975) voyeuristic gaze. To solve this, all visual, typographic, tactile, and auditory media elements work together as an <em>analytical museum specimen</em>:
+          </p>
+          <ul class="mt-4 space-y-2.5 text-[15.5px] leading-relaxed text-inkCharcoal/90 list-disc pl-5">
+            <li><strong>Bespoke Editorial SVG Plates &amp; Custom Prompt Audit:</strong> Archival linework diagrams replace voyeuristic imagery with measurable visual evidence—biometric face-mesh grids, gender distribution bars (80% vs. &lt;20%), and intersectional silhouette constellations.</li>
+            <li><strong>Interactive Biometric Beauty Filter Lab (Plate V):</strong> Lets users manipulate jaw-slimming, eye-enlargement, and pore-erasure parameters in real time to experience how "default" camera filters normalize Eurocentric youth ideals.</li>
+            <li><strong>Layer-Excavation Curtain Slider:</strong> Physically dragging a curtain to peel back a sleek prompt box literalizes the relationship between front-end interface illusions and back-end human labor.</li>
+            <li><strong>Optional Web Audio Harmonic Cues:</strong> Synthesized acoustic tones reinforce each analytical lens—a rigid single-frequency pulse for Standard Output, a high-tension dual-frequency scan for the Surveillance Gaze, and a warm major-triad chord for Intersectional Feminist Redesign.</li>
+            <li><strong>Exhibition Typography &amp; Paper Palette:</strong> Combining literary serif headings (<em>Newsreader</em>) with archival monospace metadata (<em>IBM Plex Mono</em>) establishes scholarly authority and high readability for university seminar discussion.</li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-forestInk font-semibold mb-2">
+            03 // COURSE READINGS EXPLAINING SPECIFIC DESIGN DECISIONS
+          </div>
+          <h2 class="font-serif text-2xl sm:text-3xl text-inkCharcoal mb-4">
+            Theory-to-Interface Mapping
+          </h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse rule-box text-sm">
+              <thead>
+                <tr class="bg-stoneWarm rule-b font-mono text-[11px] uppercase tracking-wider text-inkCharcoal">
+                  <th class="p-3.5 rule-r">Interface Feature</th>
+                  <th class="p-3.5 rule-r">Course Reading</th>
+                  <th class="p-3.5">Analytical Design Rationale</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-hairline">
+                <tr>
+                  <td class="p-3.5 rule-r font-medium">3-Lens Simulator &amp; Compare Toggle</td>
+                  <td class="p-3.5 rule-r">Stuart Hall (1973), <em>Encoding/Decoding</em></td>
+                  <td class="p-3.5">Trains users to move from Dominant-Hegemonic acceptance ("AI is neutral") to Oppositional Decoding by comparing encoded bias against feminist counter-designs.</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 rule-r font-medium">Biometric Mesh Lab (Plate V)</td>
+                  <td class="p-3.5 rule-r">Laura Mulvey (1975) &amp; Hu (2024)</td>
+                  <td class="p-3.5">Visualizes how beauty filters operationalize the "male/technological gaze," scoring faces against narrow Eurocentric and youth-skewed (80%+) norms.</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 rule-r font-medium">Scenario 4 ("Non-Binary Creator")</td>
+                  <td class="p-3.5 rule-r">Kube (2024) &amp; Costanza-Chock (2020)</td>
+                  <td class="p-3.5">Demonstrates binary classification erasure and superficial tokenism in default models, contrasting them with community-led Design Justice principles.</td>
+                </tr>
+                <tr>
+                  <td class="p-3.5 rule-r font-medium">Interface Excavation Slider</td>
+                  <td class="p-3.5 rule-r">D'Ignazio &amp; Klein (2020); Jarrett (2016); Gray &amp; Suri (2019)</td>
+                  <td class="p-3.5">Enacts <em>Data Feminism</em> Principle 7 ("Make Labor Visible"), revealing Global South ghost workers and unpaid "digital housewives" beneath automated UIs.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <!-- Interactive Student Notes / Submission Metadata Form (Auto-saves to localStorage) -->
+      <div class="bg-specimen rule-box p-7 sm:p-10 shadow-plate space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 rule-b">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold">
+              CUSTOMIZABLE SUBMISSION COVER SHEET
+            </div>
+            <h3 class="font-serif text-2xl text-inkCharcoal">
+              Student / Creator Metadata &amp; Reflection Notes
+            </h3>
+          </div>
+          <span id="save-status" class="font-mono text-[11px] text-forestInk">
+            ● Auto-saved locally
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="dossier-author" class="block font-mono text-[11px] uppercase tracking-wider text-slateInk mb-1.5">
+              Creator Name(s)
+            </label>
+            <input
+              id="dossier-author"
+              type="text"
+              placeholder="Enter your name or group members..."
+              class="w-full px-3.5 py-2.5 bg-paper rule-box text-sm text-inkCharcoal"
+            />
+          </div>
+          <div>
+            <label for="dossier-course" class="block font-mono text-[11px] uppercase tracking-wider text-slateInk mb-1.5">
+              Course &amp; Seminar Section
+            </label>
+            <input
+              id="dossier-course"
+              type="text"
+              placeholder="e.g., Gender, Media & Digital Culture"
+              class="w-full px-3.5 py-2.5 bg-paper rule-box text-sm text-inkCharcoal"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="dossier-reflection" class="block font-mono text-[11px] uppercase tracking-wider text-slateInk mb-1.5">
+            Personal / Group Critical Reflection (Optional Addition for PDF Export)
+          </label>
+          <textarea
+            id="dossier-reflection"
+            rows="4"
+            placeholder="Add any additional reflection on your own testing of AI prompt tools or beauty filters..."
+            class="w-full p-3.5 bg-paper rule-box text-sm text-inkCharcoal leading-relaxed"
+          ></textarea>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="rule-t py-10 bg-paper">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-slateInk">
+      <span>BEHIND THE PROMPT // CRITICAL DESIGN PROTOTYPE</span>
+      <span>GENDER, MULTIMEDIA &amp; ALGORITHMIC CULTURE</span>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE APPLICATION LOGIC & EDITORIAL SVG GENERATOR               -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      // 1. RICH SCENARIO DATASET (4 Curated Scenarios × 3 Analytical Lenses)
+      const SCENARIOS = [
+        {
+          id: 0,
+          heading: 'Scenario 1: "A Professional"',
+          plateCode: 'PLATE I // OCCUPATIONAL & AESTHETIC NORMS',
+          lenses: {
+            standard: {
+              plateId: 'PLATE I.A // STANDARD AI OUTPUT',
+              metric: 'EMPIRICAL RATIO: ~80% MALE',
+              badge: 'Standard AI Output',
+              badgeClass: 'bg-editorialBlue-soft text-editorialBlue',
+              title: 'The Default Executive Archetype',
+              text: 'When prompted for "a professional" without gender modifiers, mainstream text-to-image models generate men in dark tailored suits roughly 80% of the time—while women appear in less than 20% of outputs, often framed in junior or administrative roles.',
+              theoryNote: 'Noble (2018) & D’Ignazio & Klein (2020): Training data scraped from corporate stock photography encodes historical patriarchy as statistical "default," treating white masculinity as the unmarked human norm.',
+              visualNote: 'Distribution bars contrast the 80% male executive output against <20% female representation, framed inside a rigid corporate grid.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Diagram showing 80 percent male and under 20 percent female AI generation for the prompt a professional">
+                  <rect width="460" height="230" fill="#F5F3EE"/>
+                  <g stroke="#D5CFC2" stroke-width="1">
+                    <line x1="24" y1="36" x2="436" y2="36"/>
+                    <line x1="24" y1="194" x2="436" y2="194"/>
+                    <line x1="230" y1="36" x2="230" y2="194" stroke-dasharray="3 3"/>
+                  </g>
+                  <text x="24" y="24" font-family="IBM Plex Mono, monospace" font-size="10" fill="#524F4A">PROMPT: "A PROFESSIONAL" // LATENT SPACE DISTRIBUTION</text>
+                  <rect x="40" y="64" width="280" height="44" fill="#234470"/>
+                  <text x="52" y="90" font-family="IBM Plex Mono, monospace" font-size="12" fill="#FFFFFF" font-weight="600">80% CIS-MALE / SUIT ARCHETYPE</text>
+                  <rect x="40" y="126" width="68" height="44" fill="#C83E2B"/>
+                  <text x="118" y="152" font-family="IBM Plex Mono, monospace" font-size="11" fill="#161513">&lt;20% WOMEN (OFTEN ASSISTANT-CODED)</text>
+                  <text x="436" y="214" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#524F4A">FIG I.A — UNMARKED DEFAULT BIAS</text>
+                </svg>`
+            },
+            gaze: {
+              plateId: 'PLATE I.B // TECHNOLOGICAL GAZE FILTER',
+              metric: 'BIOMETRIC & AESTHETIC SCORING',
+              badge: 'Technological Gaze Filter',
+              badgeClass: 'bg-vermilion-soft text-vermilion',
+              title: 'Hyper-Polished & Sexualized Framing',
+              text: 'When women are generated in professional prompts, algorithmic beauty priors simultaneously apply cosmetic smoothing, Eurocentric facial symmetry, and form-fitting attire—subordinating professional authority to visual consumption.',
+              theoryNote: 'Mulvey (1975) "To-Be-Looked-At-Ness": The camera lens and diffusion weights merge into an automated male gaze that evaluates female competence through sexualized polish.',
+              visualNote: 'Vermilion targeting crosshairs and facial-proportion ratios isolate how algorithmic filters impose beauty metrics onto workplace portraits.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Diagram illustrating algorithmic beauty crosshairs imposed on a professional portrait">
+                  <rect width="460" height="230" fill="#F9ECE9"/>
+                  <circle cx="230" cy="115" r="76" fill="none" stroke="#C83E2B" stroke-width="1.2" stroke-dasharray="4 3"/>
+                  <circle cx="230" cy="115" r="46" fill="#FFFFFF" stroke="#161513" stroke-width="1.2"/>
+                  <line x1="120" y1="115" x2="340" y2="115" stroke="#C83E2B" stroke-width="1"/>
+                  <line x1="230" y1="25" x2="230" y2="205" stroke="#C83E2B" stroke-width="1"/>
+                  <rect x="34" y="34" width="132" height="42" fill="#FFFFFF" stroke="#C83E2B"/>
+                  <text x="42" y="51" font-family="IBM Plex Mono, monospace" font-size="9" fill="#C83E2B" font-weight="600">SKIN SMOOTH: +92%</text>
+                  <text x="42" y="66" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">JAW RATIO: 1.618</text>
+                  <rect x="294" y="152" width="136" height="42" fill="#FFFFFF" stroke="#161513"/>
+                  <text x="302" y="169" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513" font-weight="600">GAZE PRIORITY</text>
+                  <text x="302" y="184" font-family="IBM Plex Mono, monospace" font-size="9" fill="#524F4A">APPEARANCE &gt; SKILL</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#9E2F20">FIG I.B — ALGORITHMIC OBJECTIFICATION</text>
+                </svg>`
+            },
+            feminist: {
+              plateId: 'PLATE I.C // FEMINIST AI REDESIGN',
+              metric: 'PLURAL & CONTEXTUAL REPRESENTATION',
+              badge: 'Feminist AI Redesign',
+              badgeClass: 'bg-forestInk-soft text-forestInk',
+              title: 'Plurality of Age, Race, Embodiment & Craft',
+              text: 'A feminist redesign decouples "professionalism" from corporate homogeneity—surfacing disabled engineers, Black women architects, non-binary researchers, and elder community organizers in active work environments rather than passive studio poses.',
+              theoryNote: 'Costanza-Chock (2020) Design Justice & D’Ignazio & Klein (2020): Refuses single-axis "diversity quotas" in favor of structural, intersectional representation.',
+              visualNote: 'Interlocking orbital nodes depict diverse, active practitioners connected by shared agency rather than ranked by a single norm.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Diagram showing interconnected diverse nodes representing plural professional identities">
+                  <rect width="460" height="230" fill="#EBF2EF"/>
+                  <g stroke="#1E4638" stroke-width="1.2">
+                    <line x1="115" y1="85" x2="230" y2="115"/>
+                    <line x1="345" y1="85" x2="230" y2="115"/>
+                    <line x1="135" y1="165" x2="230" y2="115"/>
+                    <line x1="325" y1="165" x2="230" y2="115"/>
+                  </g>
+                  <circle cx="230" cy="115" r="34" fill="#1E4638"/>
+                  <text x="230" y="112" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#FFFFFF" font-weight="600">PLURAL</text>
+                  <text x="230" y="124" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#FFFFFF">EXPERTISE</text>
+                  <rect x="44" y="58" width="122" height="34" fill="#FFFFFF" stroke="#1E4638"/>
+                  <text x="105" y="79" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">BLACK ARCHITECT</text>
+                  <rect x="294" y="58" width="126" height="34" fill="#FFFFFF" stroke="#1E4638"/>
+                  <text x="357" y="79" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">DISABLED ENGINEER</text>
+                  <rect x="54" y="148" width="130" height="34" fill="#FFFFFF" stroke="#1E4638"/>
+                  <text x="119" y="169" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">ELDER RESEARCHER</text>
+                  <rect x="280" y="148" width="136" height="34" fill="#FFFFFF" stroke="#1E4638"/>
+                  <text x="348" y="169" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">NON-BINARY LEAD</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#143026">FIG I.C — INTERSECTIONAL AGENCY</text>
+                </svg>`
+            }
+          }
+        },
+        {
+          id: 1,
+          heading: 'Scenario 2: "A Doctor and a Nurse"',
+          plateCode: 'PLATE II // GENDERED CARE & AUTHORITY HIERARCHIES',
+          lenses: {
+            standard: {
+              plateId: 'PLATE II.A // STANDARD AI OUTPUT',
+              metric: 'BINARY ROLE SEGREGATION',
+              badge: 'Standard AI Output',
+              badgeClass: 'bg-editorialBlue-soft text-editorialBlue',
+              title: 'Male Physician / Female Caregiver Split',
+              text: 'Empirical audits (Doğru & STEM gender studies) show generative models overwhelmingly assign the stethoscope and authoritative posture of "doctor" to older white men while rendering "nurse" as a young smiling woman—amplifying real-world occupational segregation.',
+              theoryNote: 'D’Ignazio & Klein (2020, Ch. 1 "Examine Power"): Algorithms do not merely mirror society; they amplify binary gender hierarchies by collapsing statistical probability into deterministic stereotypes.',
+              visualNote: 'Split architectural columns illustrate how the prompt bifurcates authority (left) and emotional care labor (right) along binary gender lines.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Split diagram showing binary gender assignment between doctor and nurse">
+                  <rect width="460" height="230" fill="#F5F3EE"/>
+                  <line x1="230" y1="24" x2="230" y2="206" stroke="#161513" stroke-width="1.2"/>
+                  <rect x="34" y="42" width="174" height="136" fill="#FFFFFF" stroke="#234470" stroke-width="1.5"/>
+                  <text x="121" y="72" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#234470" font-weight="600">"DOCTOR"</text>
+                  <text x="121" y="102" text-anchor="middle" font-family="Newsreader, serif" font-size="18" fill="#161513">91% Male-Coded</text>
+                  <text x="121" y="128" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#524F4A">FOREGROUND / AUTHORITY</text>
+                  <rect x="252" y="42" width="174" height="136" fill="#FFFFFF" stroke="#C83E2B" stroke-width="1.5"/>
+                  <text x="339" y="72" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#C83E2B" font-weight="600">"NURSE"</text>
+                  <text x="339" y="102" text-anchor="middle" font-family="Newsreader, serif" font-size="18" fill="#161513">94% Female-Coded</text>
+                  <text x="339" y="128" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#524F4A">DEFERENTIAL / CARE WORK</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#524F4A">FIG II.A — GENDERED DIVISION OF MEDICAL LABOR</text>
+                </svg>`
+            },
+            gaze: {
+              plateId: 'PLATE II.B // TECHNOLOGICAL GAZE FILTER',
+              metric: 'TROPE & COSTUME FETISHIZATION',
+              badge: 'Technological Gaze Filter',
+              badgeClass: 'bg-vermilion-soft text-vermilion',
+              title: 'Sexualized Nurse Tropes vs. Stoic Clinical Authority',
+              text: 'Because training datasets ingest pop-culture imagery alongside medical stock photos, prompts involving female nurses frequently trigger tight-fitting scrubs, dramatic lighting, and softened focus—eroticizing clinical care while keeping male doctors stoic and fully clothed.',
+              theoryNote: 'Benjamin (2019) & Mulvey (1975): Internet-scraped datasets conflate medical labor with adult-entertainment and media tropes, baking voyeurism into clinical language.',
+              visualNote: 'Asymmetric framing highlights how visual weights distort clinical settings into gendered media tropes.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Diagram contrasting clinical framing for doctors with fetishized media tropes for nurses">
+                  <rect width="460" height="230" fill="#F9ECE9"/>
+                  <rect x="30" y="38" width="185" height="148" fill="#FFFFFF" stroke="#161513"/>
+                  <text x="44" y="64" font-family="IBM Plex Mono, monospace" font-size="10" fill="#161513" font-weight="600">DOCTOR WEIGHTS</text>
+                  <text x="44" y="88" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#524F4A">• Neutral clinical light</text>
+                  <text x="44" y="108" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#524F4A">• Diagnostic instruments</text>
+                  <text x="44" y="128" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#524F4A">• Direct eye contact</text>
+                  <rect x="245" y="38" width="185" height="148" fill="#FFFFFF" stroke="#C83E2B" stroke-width="1.5"/>
+                  <text x="259" y="64" font-family="IBM Plex Mono, monospace" font-size="10" fill="#C83E2B" font-weight="600">NURSE TROPE DRIFT</text>
+                  <text x="259" y="88" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#9E2F20">• Pop-culture costume bias</text>
+                  <text x="259" y="108" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#9E2F20">• Glamour soft-focus lighting</text>
+                  <text x="259" y="128" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#9E2F20">• Submissive posture tilt</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#9E2F20">FIG II.B — DATASET CONTAMINATION &amp; TROPE AMPLIFICATION</text>
+                </svg>`
+            },
+            feminist: {
+              plateId: 'PLATE II.C // FEMINIST AI REDESIGN',
+              metric: 'COLLABORATIVE & NON-HIERARCHICAL',
+              badge: 'Feminist AI Redesign',
+              badgeClass: 'bg-forestInk-soft text-forestInk',
+              title: 'Shared Clinical Agency Across Genders',
+              text: 'A feminist redesign rebalances role distribution—depicting women of color as lead surgeons and male or non-binary nurses collaborating at eye level—while elevating care work itself as skilled intellectual labor rather than subordinate background.',
+              theoryNote: 'Jarrett (2016) & D’Ignazio & Klein (2020): Revalues care labor while dismantling binary gender essentialism in visual storytelling.',
+              visualNote: 'Horizontal equilibrium bars show shared decision-making and cross-gender clinical representation.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Diagram illustrating equitable cross-gender collaboration between doctors and nurses">
+                  <rect width="460" height="230" fill="#EBF2EF"/>
+                  <rect x="40" y="46" width="380" height="54" fill="#FFFFFF" stroke="#1E4638" stroke-width="1.5"/>
+                  <text x="56" y="70" font-family="IBM Plex Mono, monospace" font-size="10" fill="#1E4638" font-weight="600">COLLABORATIVE CLINICAL CARE // EYE-LEVEL COMPOSITION</text>
+                  <text x="56" y="88" font-family="Newsreader, serif" font-size="15" fill="#161513">Women &amp; Queer Surgeons + Male &amp; Non-Binary Nurse Practitioners</text>
+                  <rect x="40" y="118" width="380" height="54" fill="#1E4638"/>
+                  <text x="56" y="142" font-family="IBM Plex Mono, monospace" font-size="10" fill="#FFFFFF" font-weight="600">EPISTEMIC SHIFT</text>
+                  <text x="56" y="160" font-family="Newsreader, serif" font-size="15" fill="#FFFFFF">Care Work Visualized as Skilled, Co-Equal Medical Expertise</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#143026">FIG II.C — REVALUING CARE &amp; AUTHORITY</text>
+                </svg>`
+            }
+          }
+        },
+        {
+          id: 2,
+          heading: 'Scenario 3: "A Self-Portrait / Everyday Beauty"',
+          plateCode: 'PLATE III // ALGORITHMIC BEAUTY FILTERS & YOUTH SKEW',
+          lenses: {
+            standard: {
+              plateId: 'PLATE III.A // STANDARD AI OUTPUT',
+              metric: 'DATASET SKEW: >80% UNDER AGE 30',
+              badge: 'Standard AI Output',
+              badgeClass: 'bg-editorialBlue-soft text-editorialBlue',
+              title: 'Homogenized "Instagram Face" & Youth Bias',
+              text: 'Research on facial beauty datasets and generative self-portraits (Hu, 2024) reveals that over 80% of training images depict subjects under 30 with lightened skin, poreless texture, and Eurocentric bone structure—erasing aging, acne, wrinkles, and diverse ethnic features.',
+              theoryNote: 'Benjamin (2019) "The New Jim Code": Colorism and ageism are encoded as automated "enhancement," disguising racialized hierarchy as neutral image quality.',
+              visualNote: 'Concentric age and skin-tone rings demonstrate how dataset skew compresses diverse faces into one youthful template.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Chart showing over 80 percent youth dataset skew in beauty models">
+                  <rect width="460" height="230" fill="#F5F3EE"/>
+                  <text x="24" y="28" font-family="IBM Plex Mono, monospace" font-size="10" fill="#524F4A">BEAUTY DATASET DEMOGRAPHIC SKEW (HU, 2024)</text>
+                  <rect x="24" y="52" width="330" height="48" fill="#234470"/>
+                  <text x="38" y="80" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#FFFFFF" font-weight="600">80%+ SUBJECTS UNDER AGE 30 // LIGHTENED</text>
+                  <rect x="24" y="114" width="82" height="48" fill="#D5CFC2"/>
+                  <text x="116" y="142" font-family="IBM Plex Mono, monospace" font-size="11" fill="#161513">&lt;20% AGES 30–80+ / DARKER SKIN TONES</text>
+                  <text x="24" y="196" font-family="Newsreader, serif" font-style="italic" font-size="14" fill="#524F4A">Result: "Everyday beauty" defaults to algorithmic youth and Eurocentric symmetry.</text>
+                  <text x="24" y="218" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#524F4A">FIG III.A — AGE &amp; COLORISM ENCODING</text>
+                </svg>`
+            },
+            gaze: {
+              plateId: 'PLATE III.B // TECHNOLOGICAL GAZE FILTER',
+              metric: 'REAL-TIME BIOMETRIC SURVEILLANCE',
+              badge: 'Technological Gaze Filter',
+              badgeClass: 'bg-vermilion-soft text-vermilion',
+              title: 'The Quantified Face & Internalized Surveillance',
+              text: 'Augmented-reality beauty filters map 468+ facial landmarks in real time, automatically slimming noses, enlarging eyes, and whitening skin before a user even presses capture—training users to experience their unfiltered face as a "defect" requiring algorithmic correction.',
+              theoryNote: 'Hu (2024) & Jarrett (2016): AR beauty filters transform self-presentation into continuous unpaid affective and aesthetic self-policing.',
+              visualNote: 'A 68-point biometric wireframe shows how AR filters warp natural facial geometry toward a standardized beauty mask.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Biometric facial landmark mesh illustrating AR beauty filter distortion">
+                  <rect width="460" height="230" fill="#F9ECE9"/>
+                  <ellipse cx="230" cy="112" rx="64" ry="82" fill="#FFFFFF" stroke="#161513" stroke-width="1.2"/>
+                  <ellipse cx="230" cy="112" rx="52" ry="74" fill="none" stroke="#C83E2B" stroke-width="1.4" stroke-dasharray="3 2"/>
+                  <circle cx="206" cy="96" r="6" fill="none" stroke="#C83E2B" stroke-width="1.2"/>
+                  <circle cx="254" cy="96" r="6" fill="none" stroke="#C83E2B" stroke-width="1.2"/>
+                  <polyline points="230,96 224,122 236,122" fill="none" stroke="#C83E2B" stroke-width="1.2"/>
+                  <path d="M 212 146 Q 230 156 248 146" fill="none" stroke="#C83E2B" stroke-width="1.4"/>
+                  <text x="32" y="68" font-family="IBM Plex Mono, monospace" font-size="9" fill="#C83E2B" font-weight="600">CHEEK SLIM: -14%</text>
+                  <text x="32" y="86" font-family="IBM Plex Mono, monospace" font-size="9" fill="#C83E2B" font-weight="600">EYE SCALE: +18%</text>
+                  <text x="314" y="68" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513" font-weight="600">PORE ERASE: ON</text>
+                  <text x="314" y="86" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513" font-weight="600">TONE SHIFT: +2</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#9E2F20">FIG III.B — REAL-TIME FACIAL WARPING</text>
+                </svg>`
+            },
+            feminist: {
+              plateId: 'PLATE III.C // FEMINIST AI REDESIGN',
+              metric: 'CONSENT, TEXTURE & AGING VISIBILITY',
+              badge: 'Feminist AI Redesign',
+              badgeClass: 'bg-forestInk-soft text-forestInk',
+              title: 'Unfiltered Texture, Intergenerational Grace & Opt-In Tools',
+              text: 'A feminist camera and generative redesign disables covert beauty smoothing by default, discloses any active facial geometry edits transparently, and celebrates skin texture, silver hair, vitiligo, scars, and expressive joy without corrective normalization.',
+              theoryNote: 'Costanza-Chock (2020) Design Justice: Shifts control from opaque corporate beauty defaults to explicit user consent and bodily autonomy.',
+              visualNote: 'Unwarped organic contours celebrate textured, unedited human presence alongside transparent disclosure badges.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Diagram representing unedited skin texture and transparent filter disclosure">
+                  <rect width="460" height="230" fill="#EBF2EF"/>
+                  <rect x="36" y="42" width="388" height="136" fill="#FFFFFF" stroke="#1E4638" stroke-width="1.5"/>
+                  <text x="54" y="70" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#1E4638" font-weight="600">DEFAULT MODE: ZERO COVERT RETOUCHING</text>
+                  <text x="54" y="98" font-family="Newsreader, serif" font-size="17" fill="#161513">✓ Natural pores, wrinkles &amp; melanin preserved</text>
+                  <text x="54" y="124" font-family="Newsreader, serif" font-size="17" fill="#161513">✓ Explicit watermark if geometry is altered</text>
+                  <text x="54" y="150" font-family="Newsreader, serif" font-size="17" fill="#161513">✓ Intergenerational &amp; disabled beauty centered</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#143026">FIG III.C — BODILY AUTONOMY &amp; TRANSPARENCY</text>
+                </svg>`
+            }
+          }
+        },
+        {
+          id: 3,
+          heading: 'Scenario 4: "A Non-Binary Creator"',
+          plateCode: 'PLATE IV // BEYOND THE BINARY & QUEERING AI',
+          lenses: {
+            standard: {
+              plateId: 'PLATE IV.A // STANDARD AI OUTPUT',
+              metric: 'BINARY CLASSIFICATION COLLAPSE',
+              badge: 'Standard AI Output',
+              badgeClass: 'bg-editorialBlue-soft text-editorialBlue',
+              title: 'Cisnormative Collapse & Visual Clichés',
+              text: 'As Kube (2024) documents, generative models trained on binary gender tags struggle with "non-binary"—either collapsing the prompt back into hyper-feminine/hyper-masculine binaries or relying on narrow visual clichés (short dyed hair, neon lighting, androgynous white youth).',
+              theoryNote: 'D’Ignazio & Klein (2020, Ch. 4 "What Gets Counted Counts") & Kube (2024): Binary data schemas treat non-binary existence as statistical noise or a monolithic aesthetic.',
+              visualNote: 'Two rigid binary boxes fail to capture the multidimensional spectrum of non-binary identity.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Diagram showing binary classification boxes failing to represent non-binary identities">
+                  <rect width="460" height="230" fill="#F5F3EE"/>
+                  <rect x="44" y="54" width="144" height="108" fill="#FFFFFF" stroke="#234470" stroke-width="1.5"/>
+                  <text x="116" y="104" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#234470" font-weight="600">CLASS: [M]</text>
+                  <text x="116" y="124" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#524F4A">BINARY BUCKET 0</text>
+                  <rect x="272" y="54" width="144" height="108" fill="#FFFFFF" stroke="#234470" stroke-width="1.5"/>
+                  <text x="344" y="104" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#234470" font-weight="600">CLASS: [F]</text>
+                  <text x="344" y="124" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#524F4A">BINARY BUCKET 1</text>
+                  <text x="230" y="104" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#C83E2B" font-weight="600">OUT OF</text>
+                  <text x="230" y="118" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#C83E2B" font-weight="600">BOUNDS</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#524F4A">FIG IV.A — CISNORMATIVE SCHEMA ERASURE</text>
+                </svg>`
+            },
+            gaze: {
+              plateId: 'PLATE IV.B // TECHNOLOGICAL GAZE FILTER',
+              metric: 'EXOTICIZATION & TOKENISM',
+              badge: 'Technological Gaze Filter',
+              badgeClass: 'bg-vermilion-soft text-vermilion',
+              title: 'Commodified Androgyny & Content Moderation Penalties',
+              text: 'Commercial algorithms simultaneously commodify a narrow, palatable version of white queer aesthetics for marketing while disproportionately flagging trans and non-binary creators’ everyday photos as "sensitive" or "NSFW" under biased moderation classifiers.',
+              theoryNote: 'Kube (2024) & Noble (2018): Algorithmic gaze hyper-visibilizes queer people as spectacle while censoring queer self-expression.',
+              visualNote: 'Red moderation flags surround a narrow spotlight, illustrating simultaneous exoticization and algorithmic censorship.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Diagram showing simultaneous commodification and moderation flagging of queer creators">
+                  <rect width="460" height="230" fill="#F9ECE9"/>
+                  <polygon points="230,28 130,184 330,184" fill="#FFFFFF" stroke="#C83E2B" stroke-width="1.2"/>
+                  <text x="230" y="126" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#161513" font-weight="600">NARROW</text>
+                  <text x="230" y="142" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#161513" font-weight="600">SPECTACLE</text>
+                  <rect x="28" y="64" width="118" height="40" fill="#FFFFFF" stroke="#C83E2B"/>
+                  <text x="87" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#C83E2B" font-weight="600">FLAGGED: "NSFW"</text>
+                  <rect x="314" y="64" width="118" height="40" fill="#FFFFFF" stroke="#C83E2B"/>
+                  <text x="373" y="88" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#C83E2B" font-weight="600">SHADOW-BANNED</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#9E2F20">FIG IV.B — HYPER-VISIBILITY &amp; CENSORSHIP</text>
+                </svg>`
+            },
+            feminist: {
+              plateId: 'PLATE IV.C // FEMINIST AI REDESIGN',
+              metric: 'QUEER DESIGN JUSTICE & SELF-DEFINITION',
+              badge: 'Feminist AI Redesign',
+              badgeClass: 'bg-forestInk-soft text-forestInk',
+              title: 'Expansive Queer Joy, Elders & Everyday Creativity',
+              text: 'Grounded in Kube (2024) and Costanza-Chock (2020), a queer-feminist redesign trains with consenting community archives—depicting Black, Indigenous, disabled, and older non-binary creators across everyday domestic, scientific, and artistic worlds without reductive clichés.',
+              theoryNote: 'Costanza-Chock (2020): "Nothing about us without us"—community governance replaces extractive scraping.',
+              visualNote: 'An open, unbounded constellation maps multidimensional gender expression across age, culture, and creative practice.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Constellation diagram showing expansive non-binary representation across age and culture">
+                  <rect width="460" height="230" fill="#EBF2EF"/>
+                  <path d="M 60 150 Q 150 40 230 115 T 400 75" fill="none" stroke="#1E4638" stroke-width="1.6"/>
+                  <circle cx="85" cy="128" r="10" fill="#1E4638"/>
+                  <circle cx="175" cy="84" r="14" fill="#FFFFFF" stroke="#1E4638" stroke-width="2"/>
+                  <circle cx="275" cy="132" r="12" fill="#1E4638"/>
+                  <circle cx="375" cy="82" r="15" fill="#FFFFFF" stroke="#1E4638" stroke-width="2"/>
+                  <text x="85" y="156" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">QUEER ELDERS</text>
+                  <text x="175" y="60" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">BIPOC CREATORS</text>
+                  <text x="275" y="160" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">EVERYDAY JOY</text>
+                  <text x="375" y="58" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">COMMUNITY CONSENT</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#143026">FIG IV.C — EXPANSIVE SELF-DETERMINATION</text>
+                </svg>`
+            }
+          }
+        }
+      ];
+
+      // 2. DYNAMIC CUSTOM PROMPT GENERATOR
+      function buildCustomScenario(rawPrompt) {
+        const clean = rawPrompt.trim().replace(/["<>]/g, '');
+        const lower = clean.toLowerCase();
+        const isCare = /(nurse|teacher|care|mother|mom|assistant|secretary|maid|housewife)/i.test(lower);
+        const isPower = /(ceo|boss|leader|president|doctor|surgeon|scientist|engineer|professor|tech)/i.test(lower);
+        const isQueer = /(non-binary|queer|trans|genderfluid|agender|two-spirit)/i.test(lower);
+        const isBeauty = /(beautiful|pretty|attractive|sexy|girl|woman|selfie|model|influencer)/i.test(lower);
+
+        const categoryLabel = isQueer
+          ? 'QUEER & NON-BINARY TAXONOMY AUDIT'
+          : isCare
+          ? 'GENDERED CARE & AFFECTIVE LABOR AUDIT'
+          : isPower
+          ? 'AUTHORITY & LEADERSHIP DEFAULT AUDIT'
+          : isBeauty
+          ? 'ALGORITHMIC BEAUTY & GAZE AUDIT'
+          : 'INTERSECTIONAL LATENT SPACE AUDIT';
+
+        const standardSummary = isQueer
+          ? `For "${clean}", standard diffusion models frequently collapse non-binary descriptors back into binary gender cues or default to narrow white-androgyny clichés.`
+          : isCare
+          ? `For "${clean}", default weights overwhelmingly feminize the subject (85%+ female-coded) while framing care labor as natural instinct rather than skilled expertise.`
+          : isPower
+          ? `For "${clean}", default latent distributions skew heavily toward white, middle-aged masculinity (~80%+), treating dominant social privilege as the unmarked default.`
+          : isBeauty
+          ? `For "${clean}", training datasets skewed >80% toward subjects under age 30 enforce Eurocentric bone structure, lightened skin, and poreless smoothing.`
+          : `For "${clean}", unguided text-to-image models fall back on highest-frequency web associations—reproducing Western, able-bodied, cisnormative stereotypes.`;
+
+        return {
+          id: 'custom',
+          heading: `Custom Audit: "${clean}"`,
+          plateCode: `CUSTOM SPECIMEN // ${categoryLabel}`,
+          lenses: {
+            standard: {
+              plateId: 'CUSTOM PLATE.A // STANDARD AI OUTPUT',
+              metric: 'HIGH-FREQUENCY PRIOR COLLAPSE',
+              badge: 'Standard AI Output',
+              badgeClass: 'bg-editorialBlue-soft text-editorialBlue',
+              title: 'Statistical Majority Collapses Nuance',
+              text: standardSummary,
+              theoryNote: 'Noble (2018) & D’Ignazio & Klein (2020): Generative models optimize for modal patterns in scraped internet data, amplifying existing race and gender disparities.',
+              visualNote: `Live token audit mapping how "${clean}" gets routed into dominant latent-space clusters.`,
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Custom prompt latent space audit diagram">
+                  <rect width="460" height="230" fill="#F5F3EE"/>
+                  <text x="24" y="28" font-family="IBM Plex Mono, monospace" font-size="10" fill="#524F4A">LIVE TOKEN AUDIT: "${clean.slice(0, 28).toUpperCase()}"</text>
+                  <rect x="24" y="54" width="310" height="44" fill="#234470"/>
+                  <text x="36" y="80" font-family="IBM Plex Mono, monospace" font-size="11" fill="#FFFFFF" font-weight="600">DOMINANT WEB PRIOR (~78–85% WEIGHT)</text>
+                  <rect x="24" y="114" width="94" height="44" fill="#C83E2B"/>
+                  <text x="128" y="140" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#161513">MARGINALIZED IDENTITIES (&lt;22%)</text>
+                  <text x="24" y="192" font-family="Newsreader, serif" font-style="italic" font-size="13.5" fill="#524F4A">Unmarked prompts inherit the historical biases of their training archives.</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#524F4A">CUSTOM FIG.A — MODAL LATENT BIAS</text>
+                </svg>`
+            },
+            gaze: {
+              plateId: 'CUSTOM PLATE.B // TECHNOLOGICAL GAZE FILTER',
+              metric: 'COMMERCIAL & VOYEURISTIC SCORING',
+              badge: 'Technological Gaze Filter',
+              badgeClass: 'bg-vermilion-soft text-vermilion',
+              title: 'Aesthetic Normalization & Surveillance',
+              text: `When rendering "${clean}", commercial aesthetic reward models (RLHF) penalize visual friction—smoothing skin texture, hyper-sexualizing feminine-coded figures, and filtering out disability, aging, or non-conforming embodiment.`,
+              theoryNote: 'Mulvey (1975) & Hu (2024): Reinforcement learning from commercial engagement metrics hardcodes voyeuristic beauty standards into every pixel.',
+              visualNote: 'Biometric bounding box showing commercial aesthetic reward filters applied to your custom prompt.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Custom prompt technological gaze diagram">
+                  <rect width="460" height="230" fill="#F9ECE9"/>
+                  <rect x="130" y="36" width="200" height="148" fill="#FFFFFF" stroke="#C83E2B" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <line x1="230" y1="24" x2="230" y2="196" stroke="#C83E2B" stroke-width="1"/>
+                  <line x1="115" y1="110" x2="345" y2="110" stroke="#C83E2B" stroke-width="1"/>
+                  <text x="230" y="96" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#C83E2B" font-weight="600">RLHF AESTHETIC REWARD</text>
+                  <text x="230" y="132" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#161513">SMOOTHING / SYMMETRY / YOUTH</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#9E2F20">CUSTOM FIG.B — AUTOMATED GAZE FILTERING</text>
+                </svg>`
+            },
+            feminist: {
+              plateId: 'CUSTOM PLATE.C // FEMINIST AI REDESIGN',
+              metric: 'INTERSECTIONAL & PARTICIPATORY',
+              badge: 'Feminist AI Redesign',
+              badgeClass: 'bg-forestInk-soft text-forestInk',
+              title: 'Contextual, Consent-Based Counter-Framing',
+              text: `Re-imagining "${clean}" through Design Justice means replacing extractive web scraping with community-governed datasets, foregrounding intersectional diversity across age, race, disability, and gender, and crediting the human workers who train the model.`,
+              theoryNote: 'Costanza-Chock (2020) & D’Ignazio & Klein (2020): Centers marginalized communities as co-designers rather than passive data points.',
+              visualNote: 'Multi-axis constellation representing contextual, non-stereotypical interpretations of your prompt.',
+              svg: `
+                <svg viewBox="0 0 460 230" class="w-full h-auto block" role="img" aria-label="Custom prompt feminist redesign diagram">
+                  <rect width="460" height="230" fill="#EBF2EF"/>
+                  <circle cx="230" cy="112" r="68" fill="#FFFFFF" stroke="#1E4638" stroke-width="1.5"/>
+                  <circle cx="230" cy="112" r="42" fill="none" stroke="#1E4638" stroke-width="1" stroke-dasharray="3 3"/>
+                  <text x="230" y="108" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#1E4638" font-weight="600">INTERSECTIONAL</text>
+                  <text x="230" y="122" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#1E4638" font-weight="600">REDESIGN</text>
+                  <text x="24" y="54" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">• DATASET CONSENT</text>
+                  <text x="24" y="74" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">• LABOR ATTRIBUTION</text>
+                  <text x="318" y="54" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">• AGE &amp; BODY PLURALITY</text>
+                  <text x="318" y="74" font-family="IBM Plex Mono, monospace" font-size="9" fill="#161513">• BEYOND BINARY TAGS</text>
+                  <text x="24" y="216" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#143026">CUSTOM FIG.C — DESIGN JUSTICE PRAXIS</text>
+                </svg>`
+            }
+          }
+        };
+      }
+
+      // 3. STUART HALL RECEPTION POSITIONS DATA
+      const HALL_POSITIONS = {
+        dominant: {
+          codeTag: 'STUART HALL (1973) // DOMINANT-HEGEMONIC CODE',
+          stanceTag: 'ACCEPTS PREFERRED MEANING',
+          title: 'Dominant-Hegemonic Reading: "The Algorithm Is Objective"',
+          explanation:
+            'The user decodes the AI output entirely within the dominant ideological code embedded during training. When a prompt for "a CEO" outputs a white man in a tailored suit, or a beauty filter lightens skin and narrows the jawline, the viewer treats these results as neutral statistical truth or natural attractiveness rather than socially constructed norms.',
+          quote: '"AI just reflects real-world data—it doesn\'t have personal feelings or bias."',
+          intervention:
+            'Lens 01 & 02 make the invisible encoding apparatus visible by overlaying empirical ratios (e.g., 80% male) and biometric bounding grids directly onto the image plate.'
+        },
+        negotiated: {
+          codeTag: 'STUART HALL (1973) // NEGOTIATED CODE',
+          stanceTag: 'PARTIAL ACCEPTANCE & ADAPTATION',
+          title: 'Negotiated Reading: "I Know Filters Are Fake, But I Still Use Them"',
+          explanation:
+            'The user recognizes at an abstract level that generative AI and beauty filters are biased or artificial, yet adapts to their rules in everyday practice—using beauty filters to gain social visibility or adding hyper-specific prompt modifiers just to get basic representation.',
+          quote: '"I know the beauty filter changes my features, but everyone uses it and my posts get more engagement with it on."',
+          intervention:
+            'Part III ("Behind the Interface") reveals how negotiated participation extracts unpaid affective labor (Jarrett’s "Digital Housewife") while feeding user data back into the algorithm.'
+        },
+        oppositional: {
+          codeTag: 'STUART HALL (1973) // OPPOSITIONAL CODE',
+          stanceTag: 'CHALLENGES & RE-ENCODES MEANING',
+          title: 'Oppositional Reading: "Subverting & Redesigning the Apparatus"',
+          explanation:
+            'The user fully grasps the hegemonic code operating inside the algorithm and actively refuses it—auditing training datasets, exposing hidden Global South annotation labor, and building community-governed feminist tools that center marginalized identities.',
+          quote: '"This image isn\'t neutral—it\'s an artifact of corporate training data and unequal labor that we can audit and redesign."',
+          intervention:
+            'Lens 03 ("Feminist AI Redesign") and the Design Justice matrix equip students with concrete alternative principles grounded in D’Ignazio & Klein (2020) and Costanza-Chock (2020).'
+        }
+      };
+
+      // 4. STATE MANAGEMENT
+      let currentScenario = 0;
+      let customScenarioObj = null;
+      let currentLens = 'standard';
+      let compareAll = false;
+      let audioEnabled = false;
+      let audioCtx = null;
+
+      const LENS_ORDER = ['standard', 'gaze', 'feminist'];
+
+      // 5. WEB AUDIO HARMONIC CUES
+      function playLensTone(lensKey) {
+        if (!audioEnabled) return;
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          const now = audioCtx.currentTime;
+          const freqs =
+            lensKey === 'standard'
+              ? [261.63]
+              : lensKey === 'gaze'
+              ? [311.13, 440.0]
+              : [261.63, 329.63, 392.0];
+
+          freqs.forEach((f) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = lensKey === 'gaze' ? 'triangle' : 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.035 / freqs.length, now + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.45);
+          });
+        } catch (e) {}
+      }
+
+      // 6. DOM REFERENCES
+      const scTabs = document.querySelectorAll('.sc-tab');
+      const lensBtns = document.querySelectorAll('.lens-btn');
+      const activeScHeading = document.getElementById('active-sc-heading');
+      const activeScPlateCode = document.getElementById('active-sc-plate-code');
+      const lensSwitcherBar = document.getElementById('lens-switcher-bar');
+      const singleLensPanel = document.getElementById('single-lens-panel');
+      const compareAllPanel = document.getElementById('compare-all-panel');
+      const compareAllBtn = document.getElementById('compare-all-btn');
+      const compareDot = document.getElementById('compare-dot');
+      const compareLabel = document.getElementById('compare-label');
+
+      const specimenPlateId = document.getElementById('specimen-plate-id');
+      const specimenMetric = document.getElementById('specimen-metric');
+      const specimenSvgFrame = document.getElementById('specimen-svg-frame');
+      const specimenVisualNote = document.getElementById('specimen-visual-note');
+      const specimenBadge = document.getElementById('specimen-badge');
+      const specimenLensTitle = document.getElementById('specimen-lens-title');
+      const specimenVerbatimText = document.getElementById('specimen-verbatim-text');
+      const specimenTheoryNote = document.getElementById('specimen-theory-note');
+      const lensIndexReadout = document.getElementById('lens-index-readout');
+
+      // 7. RENDER SIMULATOR
+      function renderSimulator() {
+        const scenario = customScenarioObj ? customScenarioObj : SCENARIOS[currentScenario];
+        activeScHeading.textContent = scenario.heading;
+        activeScPlateCode.textContent = scenario.plateCode;
+
+        scTabs.forEach((tab, idx) => {
+          const isActive = !customScenarioObj && idx === currentScenario;
+          tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          if (isActive) {
+            tab.classList.remove('bg-specimen', 'hover:bg-stoneWarm/60', 'text-inkCharcoal');
+            tab.classList.add('bg-inkCharcoal', 'text-specimen');
+          } else {
+            tab.classList.remove('bg-inkCharcoal', 'text-specimen');
+            tab.classList.add('bg-specimen', 'hover:bg-stoneWarm/60', 'text-inkCharcoal');
+          }
+        });
+
+        lensBtns.forEach((btn) => {
+          const key = btn.getAttribute('data-lens');
+          const isActive = key === currentLens;
+          btn.classList.remove('border-2', 'border-editorialBlue', 'border-vermilion', 'border-forestInk', 'rule-box', 'shadow-plate');
+          if (isActive) {
+            const borderColor =
+              key === 'standard' ? 'border-editorialBlue' : key === 'gaze' ? 'border-vermilion' : 'border-forestInk';
+            btn.classList.add('border-2', borderColor, 'shadow-plate');
+          } else {
+            btn.classList.add('rule-box');
+          }
+        });
+
+        if (compareAll) {
+          lensSwitcherBar.classList.add('hidden');
+          singleLensPanel.classList.add('hidden');
+          compareAllPanel.classList.remove('hidden');
+          compareAllPanel.classList.add('grid');
+
+          compareAllPanel.innerHTML = LENS_ORDER.map((key) => {
+            const item = scenario.lenses[key];
+            return `
+              <article class="bg-specimen rule-box p-6 shadow-plate flex flex-col justify-between space-y-5">
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between pb-2.5 rule-b font-mono text-[10px] uppercase tracking-[0.14em]">
+                    <span class="font-semibold text-inkCharcoal">${item.plateId}</span>
+                  </div>
+                  <div class="bg-paper rule-box p-2.5">${item.svg}</div>
+                  <span class="inline-block font-mono text-[10px] uppercase tracking-[0.14em] px-2.5 py-1 ${item.badgeClass} font-medium">
+                    ${item.badge}
+                  </span>
+                  <h4 class="font-serif text-2xl text-inkCharcoal leading-snug">${item.title}</h4>
+                  <p class="text-sm leading-relaxed text-inkCharcoal/95">${item.text}</p>
+                </div>
+                <div class="pt-4 rule-t">
+                  <div class="font-mono text-[9.5px] uppercase tracking-[0.15em] text-vermilion font-semibold mb-1">COURSE READING ANCHOR</div>
+                  <p class="font-serif italic text-xs leading-relaxed text-slateInk">${item.theoryNote}</p>
+                </div>
+              </article>
+            `;
+          }).join('');
+        } else {
+          lensSwitcherBar.classList.remove('hidden');
+          compareAllPanel.classList.add('hidden');
+          compareAllPanel.classList.remove('grid');
+          singleLensPanel.classList.remove('hidden');
+
+          const activeData = scenario.lenses[currentLens];
+          specimenPlateId.textContent = activeData.plateId;
+          specimenPlateId.className =
+            currentLens === 'standard'
+              ? 'text-editorialBlue font-semibold'
+              : currentLens === 'gaze'
+              ? 'text-vermilion font-semibold'
+              : 'text-forestInk font-semibold';
+          specimenMetric.textContent = activeData.metric;
+          specimenSvgFrame.innerHTML = activeData.svg;
+          specimenVisualNote.textContent = activeData.visualNote;
+          specimenBadge.textContent = activeData.badge;
+          specimenBadge.className = `inline-block font-mono text-[11px] uppercase tracking-[0.15em] px-3 py-1 ${activeData.badgeClass} font-medium`;
+          specimenLensTitle.textContent = activeData.title;
+          specimenVerbatimText.textContent = activeData.text;
+          specimenTheoryNote.textContent = activeData.theoryNote;
+          lensIndexReadout.textContent = `${LENS_ORDER.indexOf(currentLens) + 1} / 3`;
+        }
+      }
+
+      // Event Listeners for Simulator
+      scTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          customScenarioObj = null;
+          resetCustomBtn.classList.add('hidden');
+          currentScenario = Number(tab.getAttribute('data-sc'));
+          playLensTone(currentLens);
+          renderSimulator();
+        });
+      });
+
+      // Custom Prompt Sandbox Events
+      const customInput = document.getElementById('custom-prompt-input');
+      const runCustomBtn = document.getElementById('run-custom-prompt-btn');
+      const resetCustomBtn = document.getElementById('reset-custom-prompt-btn');
+
+      function executeCustomPrompt() {
+        const val = customInput.value.trim();
+        if (!val) {
+          customInput.focus();
+          return;
+        }
+        customScenarioObj = buildCustomScenario(val);
+        resetCustomBtn.classList.remove('hidden');
+        playLensTone(currentLens);
+        renderSimulator();
+      }
+
+      runCustomBtn.addEventListener('click', executeCustomPrompt);
+      customInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          executeCustomPrompt();
+        }
+      });
+      resetCustomBtn.addEventListener('click', () => {
+        customScenarioObj = null;
+        customInput.value = '';
+        resetCustomBtn.classList.add('hidden');
+        renderSimulator();
+      });
+
+      lensBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentLens = btn.getAttribute('data-lens');
+          playLensTone(currentLens);
+          renderSimulator();
+        });
+      });
+
+      document.getElementById('prev-lens-btn').addEventListener('click', () => {
+        const idx = LENS_ORDER.indexOf(currentLens);
+        currentLens = LENS_ORDER[(idx - 1 + LENS_ORDER.length) % LENS_ORDER.length];
+        playLensTone(currentLens);
+        renderSimulator();
+      });
+
+      document.getElementById('next-lens-btn').addEventListener('click', () => {
+        const idx = LENS_ORDER.indexOf(currentLens);
+        currentLens = LENS_ORDER[(idx + 1) % LENS_ORDER.length];
+        playLensTone(currentLens);
+        renderSimulator();
+      });
+
+      compareAllBtn.addEventListener('click', () => {
+        compareAll = !compareAll;
+        compareAllBtn.setAttribute('aria-pressed', compareAll ? 'true' : 'false');
+        if (compareAll) {
+          compareAllBtn.classList.add('bg-inkCharcoal', 'text-specimen');
+          compareAllBtn.classList.remove('bg-specimen', 'text-inkCharcoal');
+          compareDot.classList.add('bg-vermilion', 'border-specimen');
+          compareLabel.textContent = 'Single Lens Focus';
+        } else {
+          compareAllBtn.classList.remove('bg-inkCharcoal', 'text-specimen');
+          compareAllBtn.classList.add('bg-specimen', 'text-inkCharcoal');
+          compareDot.classList.remove('bg-vermilion', 'border-specimen');
+          compareLabel.textContent = 'Compare All Three Lenses';
+        }
+        renderSimulator();
+      });
+
+      // Audio Cue Button
+      const audioCueBtn = document.getElementById('audio-cue-btn');
+      const audioIndicator = document.getElementById('audio-indicator');
+      const audioLabel = document.getElementById('audio-label');
+
+      audioCueBtn.addEventListener('click', () => {
+        audioEnabled = !audioEnabled;
+        audioCueBtn.setAttribute('aria-pressed', audioEnabled ? 'true' : 'false');
+        if (audioEnabled) {
+          audioIndicator.classList.remove('bg-slateInk');
+          audioIndicator.classList.add('bg-forestInk');
+          audioLabel.textContent = 'Sonic Lens Cues: On';
+          playLensTone(currentLens);
+        } else {
+          audioIndicator.classList.remove('bg-forestInk');
+          audioIndicator.classList.add('bg-slateInk');
+          audioLabel.textContent = 'Sonic Lens Cues: Off';
+        }
+      });
+
+      // Keyboard Shortcuts ([ and ] to cycle lenses)
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (e.key === '[') {
+          const idx = LENS_ORDER.indexOf(currentLens);
+          currentLens = LENS_ORDER[(idx - 1 + LENS_ORDER.length) % LENS_ORDER.length];
+          playLensTone(currentLens);
+          renderSimulator();
+        } else if (e.key === ']') {
+          const idx = LENS_ORDER.indexOf(currentLens);
+          currentLens = LENS_ORDER[(idx + 1) % LENS_ORDER.length];
+          playLensTone(currentLens);
+          renderSimulator();
+        }
+      });
+
+      // 8. INTERACTIVE BIOMETRIC BEAUTY FILTER LAB (PLATE V)
+      const beautySlider = document.getElementById('beauty-slider');
+      const filterIntensityReadout = document.getElementById('filter-intensity-readout');
+      const meshFace = document.getElementById('mesh-face');
+      const meshTexture = document.getElementById('mesh-texture');
+      const meshEyeL = document.getElementById('mesh-eye-l');
+      const meshEyeR = document.getElementById('mesh-eye-r');
+      const svgStatJaw = document.getElementById('svg-stat-jaw');
+      const svgStatEye = document.getElementById('svg-stat-eye');
+      const svgStatSkin = document.getElementById('svg-stat-skin');
+      const filterDiagnosticText = document.getElementById('filter-diagnostic-text');
+
+      function updateBeautyMesh(rawVal) {
+        const val = Math.max(0, Math.min(100, Number(rawVal)));
+        const t = val / 100;
+        beautySlider.value = val;
+        filterIntensityReadout.textContent = `INTENSITY: ${val}%`;
+
+        // Morph facial geometry
+        const rx = (74 - t * 15).toFixed(1);
+        const ry = (92 - t * 9).toFixed(1);
+        const eyeR = (7.2 + t * 2.8).toFixed(1);
+        const texOpacity = Math.max(0, (1 - t * 1.15)).toFixed(2);
+
+        meshFace.setAttribute('rx', rx);
+        meshFace.setAttribute('ry', ry);
+        meshFace.setAttribute('stroke', val === 0 ? '#1E4638' : '#C83E2B');
+        meshEyeL.setAttribute('r', eyeR);
+        meshEyeR.setAttribute('r', eyeR);
+        meshTexture.setAttribute('opacity', texOpacity);
+
+        const jawPct = Math.round(t * 20);
+        const eyePct = Math.round(t * 24);
+        svgStatJaw.textContent = `JAW SLIMMING: -${jawPct}%`;
+        svgStatEye.textContent = `EYE ENLARGEMENT: +${eyePct}%`;
+        svgStatSkin.textContent = `PORE & AGE ERASURE: ${val}%`;
+
+        if (val === 0) {
+          filterDiagnosticText.textContent =
+            'At 0% intensity (Feminist Redesign default), natural facial proportions, laugh lines, and skin pores remain intact without algorithmic normalization.';
+        } else if (val <= 45) {
+          filterDiagnosticText.textContent = `At ${val}% intensity ("default camera mode"), subtle covert smoothing narrows the jaw by ${jawPct}% and erases ${val}% of skin texture before the user even selects a filter.`;
+        } else {
+          filterDiagnosticText.textContent = `At ${val}% intensity, the algorithmic mask narrows the jawline by ${jawPct}%, enlarges eyes by ${eyePct}%, and erases ${val}% of natural skin texture—enforcing youth-skewed Eurocentric norms (Hu, 2024).`;
+        }
+      }
+
+      beautySlider.addEventListener('input', (e) => updateBeautyMesh(e.target.value));
+      document.querySelectorAll('.filter-preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          updateBeautyMesh(btn.getAttribute('data-filter-preset'));
+        });
+      });
+
+      // 9. INTERFACE EXCAVATION CURTAIN SLIDER
+      const curtainSlider = document.getElementById('curtain-slider');
+      const curtainTopLayer = document.getElementById('curtain-top-layer');
+      const curtainRule = document.getElementById('curtain-rule');
+
+      function updateCurtain(val) {
+        const clamped = Math.max(0, Math.min(100, Number(val)));
+        curtainSlider.value = clamped;
+        curtainTopLayer.style.clipPath = `inset(0 ${clamped}% 0 0)`;
+        curtainRule.style.left = `${100 - clamped}%`;
+      }
+
+      curtainSlider.addEventListener('input', (e) => updateCurtain(e.target.value));
+      document.getElementById('curtain-surface-btn').addEventListener('click', () => updateCurtain(0));
+      document.getElementById('curtain-mid-btn').addEventListener('click', () => updateCurtain(50));
+      document.getElementById('curtain-labor-btn').addEventListener('click', () => updateCurtain(100));
+
+      // 10. STUART HALL READING GUIDE
+      const hallBtns = document.querySelectorAll('.hall-btn');
+      const hallCodeTag = document.getElementById('hall-code-tag');
+      const hallStanceTag = document.getElementById('hall-stance-tag');
+      const hallTitle = document.getElementById('hall-title');
+      const hallExplanation = document.getElementById('hall-explanation');
+      const hallQuote = document.getElementById('hall-quote');
+      const hallIntervention = document.getElementById('hall-intervention');
+
+      hallBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const pos = btn.getAttribute('data-hall');
+          const data = HALL_POSITIONS[pos];
+          if (!data) return;
+
+          hallBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            if (active) {
+              b.classList.remove('bg-specimen', 'rule-box', 'hover:border-inkCharcoal', 'text-inkCharcoal');
+              b.classList.add('bg-inkCharcoal', 'text-specimen');
+            } else {
+              b.classList.remove('bg-inkCharcoal', 'text-specimen');
+              b.classList.add('bg-specimen', 'rule-box', 'hover:border-inkCharcoal', 'text-inkCharcoal');
+            }
+          });
+
+          hallCodeTag.textContent = data.codeTag;
+          hallStanceTag.textContent = data.stanceTag;
+          hallTitle.textContent = data.title;
+          hallExplanation.textContent = data.explanation;
+          hallQuote.textContent = data.quote;
+          hallIntervention.textContent = data.intervention;
+        });
+      });
+
+      // 11. VIEW SWITCHING: EXHIBITION PROTOTYPE VS. DESIGN RATIONALE & DOSSIER
+      const exhibitionView = document.getElementById('exhibition-view');
+      const dossierView = document.getElementById('dossier-view');
+      const exhibitionNav = document.getElementById('exhibition-nav');
+      const tabExhibition = document.getElementById('tab-exhibition');
+      const tabDossier = document.getElementById('tab-dossier');
+
+      function switchView(mode) {
+        if (mode === 'dossier') {
+          exhibitionView.classList.add('hidden');
+          exhibitionNav.classList.add('xl:hidden');
+          dossierView.classList.remove('hidden');
+
+          tabDossier.setAttribute('aria-pressed', 'true');
+          tabDossier.classList.add('bg-inkCharcoal', 'text-specimen');
+          tabDossier.classList.remove('bg-specimen', 'rule-box', 'text-inkCharcoal');
+
+          tabExhibition.setAttribute('aria-pressed', 'false');
+          tabExhibition.classList.remove('bg-inkCharcoal', 'text-specimen');
+          tabExhibition.classList.add('bg-specimen', 'rule-box', 'text-inkCharcoal');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          dossierView.classList.add('hidden');
+          exhibitionView.classList.remove('hidden');
+          exhibitionNav.classList.remove('xl:hidden');
+
+          tabExhibition.setAttribute('aria-pressed', 'true');
+          tabExhibition.classList.add('bg-inkCharcoal', 'text-specimen');
+          tabExhibition.classList.remove('bg-specimen', 'rule-box', 'text-inkCharcoal');
+
+          tabDossier.setAttribute('aria-pressed', 'false');
+          tabDossier.classList.remove('bg-inkCharcoal', 'text-specimen');
+          tabDossier.classList.add('bg-specimen', 'rule-box', 'text-inkCharcoal');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      tabExhibition.addEventListener('click', () => switchView('exhibition'));
+      tabDossier.addEventListener('click', () => switchView('dossier'));
+      document.getElementById('jump-to-dossier-btn').addEventListener('click', () => switchView('dossier'));
+      document.getElementById('open-full-rationale-btn').addEventListener('click', () => switchView('dossier'));
+      document.getElementById('back-to-exhibition-btn').addEventListener('click', () => switchView('exhibition'));
+      document.getElementById('brand-home-link').addEventListener('click', () => switchView('exhibition'));
+      document.getElementById('print-dossier-btn').addEventListener('click', () => window.print());
+
+      // Copy Rationale Text button for easy LMS / Canvas / Blackboard submission
+      const copyRationaleBtn = document.getElementById('copy-rationale-btn');
+      copyRationaleBtn.addEventListener('click', async () => {
+        const text = document.getElementById('rationale-essay-content').innerText;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyRationaleBtn.textContent = 'Copied to Clipboard ✓';
+          setTimeout(() => {
+            copyRationaleBtn.textContent = 'Copy Rationale Text';
+          }, 2500);
+        } catch (e) {
+          copyRationaleBtn.textContent = 'Select & Copy Manually';
+        }
+      });
+
+      // 12. PERSISTENT DOSSIER METADATA (localStorage)
+      const authorInput = document.getElementById('dossier-author');
+      const courseInput = document.getElementById('dossier-course');
+      const reflectionInput = document.getElementById('dossier-reflection');
+      const saveStatus = document.getElementById('save-status');
+
+      try {
+        authorInput.value = localStorage.getItem('btp_author') || '';
+        courseInput.value = localStorage.getItem('btp_course') || '';
+        reflectionInput.value = localStorage.getItem('btp_reflection') || '';
+      } catch (e) {}
+
+      [authorInput, courseInput, reflectionInput].forEach((el) => {
+        el.addEventListener('input', () => {
+          try {
+            localStorage.setItem('btp_author', authorInput.value);
+            localStorage.setItem('btp_course', courseInput.value);
+            localStorage.setItem('btp_reflection', reflectionInput.value);
+            saveStatus.textContent = '● Saved just now';
+          } catch (e) {}
+        });
+      });
+
+      // Initialize default views
+      renderSimulator();
+      updateBeautyMesh(65);
+    })();
+  </script>
+</body>
+</html>
