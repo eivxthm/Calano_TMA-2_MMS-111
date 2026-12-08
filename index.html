@@ -1186,8 +1186,9 @@
             id="copy-rationale-btn"
             type="button"
             class="px-4 py-2.5 rule-box bg-paper hover:border-inkCharcoal font-mono text-xs uppercase tracking-[0.14em] text-inkCharcoal cursor-pointer"
+            title="Copies your cover sheet metadata, reflection notes, and full theoretical rationale to clipboard"
           >
-            Copy Rationale Text
+            Copy Full Submission
           </button>
           <button
             id="print-dossier-btn"
@@ -1196,6 +1197,60 @@
           >
             Print / Save PDF
           </button>
+        </div>
+      </div>
+
+      <!-- Interactive Student Notes / Submission Metadata Form (Placed at top so it serves as a true Cover Sheet in PDF & Copy) -->
+      <div class="bg-specimen rule-box p-7 sm:p-10 shadow-plate space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 rule-b">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold">
+              CUSTOMIZABLE SUBMISSION COVER SHEET
+            </div>
+            <h2 class="font-serif text-2xl text-inkCharcoal">
+              Student / Creator Metadata &amp; Reflection Notes
+            </h2>
+          </div>
+          <span id="save-status" class="font-mono text-[11px] text-forestInk">
+            ● Auto-saved locally
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="dossier-author" class="block font-mono text-[11px] uppercase tracking-wider text-slateInk mb-1.5">
+              Creator Name(s)
+            </label>
+            <input
+              id="dossier-author"
+              type="text"
+              placeholder="Enter your name or group members..."
+              class="w-full px-3.5 py-2.5 bg-paper rule-box text-sm text-inkCharcoal"
+            />
+          </div>
+          <div>
+            <label for="dossier-course" class="block font-mono text-[11px] uppercase tracking-wider text-slateInk mb-1.5">
+              Course &amp; Seminar Section
+            </label>
+            <input
+              id="dossier-course"
+              type="text"
+              placeholder="e.g., Gender, Media & Digital Culture"
+              class="w-full px-3.5 py-2.5 bg-paper rule-box text-sm text-inkCharcoal"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="dossier-reflection" class="block font-mono text-[11px] uppercase tracking-wider text-slateInk mb-1.5">
+            Personal / Group Critical Reflection (Included in Copy &amp; PDF Export)
+          </label>
+          <textarea
+            id="dossier-reflection"
+            rows="4"
+            placeholder="Add any additional reflection on your own testing of AI prompt tools or beauty filters..."
+            class="w-full p-3.5 bg-paper rule-box text-sm text-inkCharcoal leading-relaxed"
+          ></textarea>
         </div>
       </div>
 
@@ -1277,60 +1332,6 @@
           </div>
         </div>
       </article>
-
-      <!-- Interactive Student Notes / Submission Metadata Form (Auto-saves to localStorage) -->
-      <div class="bg-specimen rule-box p-7 sm:p-10 shadow-plate space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-4 rule-b">
-          <div>
-            <div class="font-mono text-[10px] uppercase tracking-[0.16em] text-vermilion font-semibold">
-              CUSTOMIZABLE SUBMISSION COVER SHEET
-            </div>
-            <h3 class="font-serif text-2xl text-inkCharcoal">
-              Student / Creator Metadata &amp; Reflection Notes
-            </h3>
-          </div>
-          <span id="save-status" class="font-mono text-[11px] text-forestInk">
-            ● Auto-saved locally
-          </span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="dossier-author" class="block font-mono text-[11px] uppercase tracking-wider text-slateInk mb-1.5">
-              Creator Name(s)
-            </label>
-            <input
-              id="dossier-author"
-              type="text"
-              placeholder="Enter your name or group members..."
-              class="w-full px-3.5 py-2.5 bg-paper rule-box text-sm text-inkCharcoal"
-            />
-          </div>
-          <div>
-            <label for="dossier-course" class="block font-mono text-[11px] uppercase tracking-wider text-slateInk mb-1.5">
-              Course &amp; Seminar Section
-            </label>
-            <input
-              id="dossier-course"
-              type="text"
-              placeholder="e.g., Gender, Media & Digital Culture"
-              class="w-full px-3.5 py-2.5 bg-paper rule-box text-sm text-inkCharcoal"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label for="dossier-reflection" class="block font-mono text-[11px] uppercase tracking-wider text-slateInk mb-1.5">
-            Personal / Group Critical Reflection (Optional Addition for PDF Export)
-          </label>
-          <textarea
-            id="dossier-reflection"
-            rows="4"
-            placeholder="Add any additional reflection on your own testing of AI prompt tools or beauty filters..."
-            class="w-full p-3.5 bg-paper rule-box text-sm text-inkCharcoal leading-relaxed"
-          ></textarea>
-        </div>
-      </div>
 
     </div>
   </section>
@@ -2224,26 +2225,47 @@
       document.getElementById('brand-home-link').addEventListener('click', () => switchView('exhibition'));
       document.getElementById('print-dossier-btn').addEventListener('click', () => window.print());
 
-      // Copy Rationale Text button for easy LMS / Canvas / Blackboard submission
+      // 12. PERSISTENT DOSSIER METADATA & UNIFIED COPY EXPORT
+      const authorInput = document.getElementById('dossier-author');
+      const courseInput = document.getElementById('dossier-course');
+      const reflectionInput = document.getElementById('dossier-reflection');
+      const saveStatus = document.getElementById('save-status');
       const copyRationaleBtn = document.getElementById('copy-rationale-btn');
+
       copyRationaleBtn.addEventListener('click', async () => {
-        const text = document.getElementById('rationale-essay-content').innerText;
+        const author = authorInput.value.trim();
+        const course = courseInput.value.trim();
+        const reflection = reflectionInput.value.trim();
+        const essayText = document.getElementById('rationale-essay-content').innerText;
+
+        const headerLines = [
+          'BEHIND THE PROMPT: GENDER, AI, AND THE TECHNOLOGICAL GAZE',
+          'PROJECT SUBMISSION DOSSIER & THEORETICAL RATIONALE',
+          author ? `Creator Name(s): ${author}` : null,
+          course ? `Course & Seminar Section: ${course}` : null,
+          '------------------------------------------------------------'
+        ].filter(Boolean);
+
+        const parts = [headerLines.join('\n')];
+
+        if (reflection) {
+          parts.push(`PERSONAL / GROUP CRITICAL REFLECTION\n${reflection}\n------------------------------------------------------------`);
+        }
+
+        parts.push(essayText);
+
+        const fullSubmissionText = parts.join('\n\n');
+
         try {
-          await navigator.clipboard.writeText(text);
-          copyRationaleBtn.textContent = 'Copied to Clipboard ✓';
+          await navigator.clipboard.writeText(fullSubmissionText);
+          copyRationaleBtn.textContent = 'Copied Full Submission ✓';
           setTimeout(() => {
-            copyRationaleBtn.textContent = 'Copy Rationale Text';
+            copyRationaleBtn.textContent = 'Copy Full Submission';
           }, 2500);
         } catch (e) {
           copyRationaleBtn.textContent = 'Select & Copy Manually';
         }
       });
-
-      // 12. PERSISTENT DOSSIER METADATA (localStorage)
-      const authorInput = document.getElementById('dossier-author');
-      const courseInput = document.getElementById('dossier-course');
-      const reflectionInput = document.getElementById('dossier-reflection');
-      const saveStatus = document.getElementById('save-status');
 
       try {
         authorInput.value = localStorage.getItem('btp_author') || '';
